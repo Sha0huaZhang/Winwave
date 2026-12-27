@@ -242,7 +242,7 @@ WRITE_ACTIONS = ("set", "unset", "get")
 
 
 def _resolve_kind(name):
-    # 既认代号（api / bottle / deps …），也认环境变量名（SUMMERWAVE_API_DOMAIN）
+    # 既认代号（api / bottle / deps …），也认环境变量名（WINWAVE_API_DOMAIN）
     for kind in envvar.kinds():
         if name == kind or name == envvar.name(kind):
             return kind
@@ -418,7 +418,7 @@ def handle_mirror(input_string=""):
     print()
     print(as_table(rows))
     print()
-    print(f"{GREEN}🌊 env = set by MACWAVE_*_DOMAIN, default = built-in address, "
+    print(f"{GREEN}🌊 env = set by WINWAVE_*_DOMAIN, default = built-in address, "
           f"unset = nothing to point at yet{RESET}")
     print(f"{GREEN}🌊 file = saved by `wave mirror set` ({envfile.path()}){RESET}")
     if any(row["requires_auth"] for row in rows):

@@ -489,7 +489,7 @@ COMMANDS = (
             ("--yaml", "Print the configuration as YAML"),
             ("--toml", "Print the configuration as TOML"),
             ("--raw", "Print export lines"),
-            ("--only-set", "With --raw: export only the sources you overrode (the MACWAVE_*_DOMAIN variables), leaving the rest to the built-in defaults"),
+            ("--only-set", "With --raw: export only the sources you overrode (the WINWAVE_*_DOMAIN variables), leaving the rest to the built-in defaults"),
             ("--show-password", "Print the real password"),
             ("--hide-user", "Hide the user name"),
         ],

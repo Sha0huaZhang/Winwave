@@ -176,7 +176,7 @@ def apply(words, command):
 
     # 子脚本（pkginstaller.sh、depsmanager.sh…）也要知道：它们的输出虽然由
     # Python 重印，但 update_commands 那类直接写终端的脚本只能靠环境变量。
-    os.environ["MACWAVE_SILENT"] = "1"
+    os.environ["WINWAVE_SILENT"] = "1"
     return words
 
 

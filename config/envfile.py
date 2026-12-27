@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # envfile.py
-# 用户级环境变量文件：`SUMMERWAVE_*_DOMAIN` 等设置写在这里，命令行自己会读。
+# 用户级环境变量文件：`WINWAVE_*_DOMAIN` 等设置写在这里，命令行自己会读。
 #
 # 为什么需要：镜像地址与凭据以前只活在 shell 环境里。终端里当然没问题，但**从
 # Finder 启动的图形界面拿不到任何 shell 变量** —— WaveUI 双击就是这样起来的，
@@ -16,7 +16,7 @@
 # 解析（只认 `KEY='value'` / `KEY="value"` / `KEY=value`，不执行文件）。
 #
 # 优先级：**真正的环境变量 > 这个文件 > 内置默认值**。apply() 只补空缺，不覆盖 ——
-# 一次 `SUMMERWAVE_API_DOMAIN=… wave install jq` 仍然按那一行的值走。
+# 一次 `WINWAVE_API_DOMAIN=… wave install jq` 仍然按那一行的值走。
 #
 # 权限 0600：里面可能有带用户名密码的镜像地址，别的用户不该读到。
 
@@ -30,7 +30,7 @@ import platforminfo
 
 FILE_NAME = "env.sh"
 
-# 认得的键：全部 SUMMERWAVE_*_DOMAIN + pip 索引 + 额外的根证书。
+# 认得的键：全部 WINWAVE_*_DOMAIN + pip 索引 + 额外的根证书。
 # 白名单而不是「什么都收」：这个文件会被 CLI 读成环境变量，能写进来的键就等于能
 # 改 CLI 的行为（例如将来某个 PYTHON* 变量），多一个都得想清楚。
 import envcompat
@@ -43,7 +43,7 @@ def allowed_keys():
     keys = {envvar.name(kind) for kind in KINDS}
     keys.add(envvar.PIP_INDEX)
     keys.add(envvar.CACERT)
-    # 旧名也认：手写过 `MACWAVE_CACERT=…` 的那份文件不该被当成「不是 Summerwave
+    # 旧名也认：手写过 `WINWAVE_CACERT=…` 的那份文件不该被当成「不是 Summerwave
     # 管的键」而拒读。写入时统一用新名（见 set_value 的调用方），所以旧名只进不出。
     keys.update(twin for key in list(keys) for twin in envcompat.twins(key))
     return keys

@@ -8,8 +8,7 @@
 # 以前那条「/opt/macwave_config 优先于 ~/.config/macwave_config」的读取链整个
 # 删掉了 —— 一台机器只该有一棵树，装在哪里是产品决定，不是用户配置。
 #
-# 唯一的例外是测试根：SUMMERWAVE_TEST（同义 SUMMERWAVE_TEST_ROOT；旧名
-# MACWAVE_TEST / LINUXWAVE_TEST 及其 _TEST_ROOT 也算）把某个目录当成 /，
+# 唯一的例外是测试根：WINWAVE_TEST（同义 WINWAVE_TEST_ROOT）把某个目录当成 /，
 # rooted() 负责把写死的绝对路径映射进去。
 
 import os
@@ -34,11 +33,10 @@ RESET = '\033[0m'
 # -------------------- 测试根（隔离） --------------------
 
 def test_root_name():
-    """测试根的环境变量名：三个前缀里第一个有值的，每个前缀认 `_TEST` 与 `_TEST_ROOT`。
+    """测试根的环境变量名：前缀表里第一个有值的，每个前缀认 `_TEST` 与 `_TEST_ROOT`。
 
-    `SUMMERWAVE_TEST` / `SUMMERWAVE_TEST_ROOT` 是同义词（旧前缀 MACWAVE_ /
-    LINUXWAVE_ 同样两拼）；同一个前缀下 `_TEST` 优先于 `_TEST_ROOT`，与
-    envvar.TEST_ROOT 的默认名一致。
+    `WINWAVE_TEST` / `WINWAVE_TEST_ROOT` 是同义词；同一个前缀下 `_TEST` 优先于
+    `_TEST_ROOT`，与 envvar.TEST_ROOT 的默认名一致。
 
     为什么不用 envvar.TEST_ROOT 一个名字：这里是整个程序**最早**被读的东西
     （configerror 一上来就要判「装了没」），早到 envcompat 的别名对齐都可能还没
@@ -89,7 +87,7 @@ if TEST_ROOT is not None:
 
 def rooted(path):
     # 把绝对路径映射到测试根之下；没开测试模式时原样返回。
-    # 例如 /opt/macwave → $SUMMERWAVE_TEST/opt/macwave
+    # 例如 /opt/macwave → $WINWAVE_TEST/opt/macwave
     # Windows 上盘符不固定，按 anchor（"C:\"）剥离，所以用 anchor 而不是写死 "/"。
     path = Path(path)
     if TEST_ROOT is None or not path.is_absolute():
@@ -116,9 +114,9 @@ def rooted(path):
 #
 # 内容（都带引号，值里有空格/斜杠也不用转义）：
 #
-#   MACWAVE_VERSION='4.7.0'
-#   MACWAVE_BUILD='328B1519'
-#   MACWAVE_INSTALLED_AT='2026-11-26T08:00:00Z'
+#   WINWAVE_VERSION='4.7.0'
+#   WINWAVE_BUILD='328B1519'
+#   WINWAVE_INSTALLED_AT='2026-11-26T08:00:00Z'
 STATE_DIR_NAME = "var"
 STATE_FILE_NAME = "config.sh"
 
@@ -237,7 +235,7 @@ def installed_version():
     state_dir = internal_state_dir()
     if state_dir is None:
         return None
-    value = read_state_values(state_dir / STATE_FILE_NAME).get("MACWAVE_VERSION", "")
+    value = read_state_values(state_dir / STATE_FILE_NAME).get("WINWAVE_VERSION", "")
     return value or None
 
 
@@ -247,7 +245,7 @@ def installed_channel():
     state_dir = internal_state_dir()
     if state_dir is None:
         return None
-    value = read_state_values(state_dir / STATE_FILE_NAME).get("MACWAVE_CHANNEL", "")
+    value = read_state_values(state_dir / STATE_FILE_NAME).get("WINWAVE_CHANNEL", "")
     return value or None
 
 
@@ -256,7 +254,7 @@ def installed_build():
     state_dir = internal_state_dir()
     if state_dir is None:
         return None
-    value = read_state_values(state_dir / STATE_FILE_NAME).get("MACWAVE_BUILD", "")
+    value = read_state_values(state_dir / STATE_FILE_NAME).get("WINWAVE_BUILD", "")
     return value or None
 
 

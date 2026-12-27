@@ -30,12 +30,12 @@ def lang_of_tag(tag):
 
 
 def detect_lang():
-    """判定顺序：MACWAVE_LANG → LC_ALL/LC_MESSAGES/LANG → macOS 首选语言。
+    """判定顺序：WINWAVE_LANG → LC_ALL/LC_MESSAGES/LANG → macOS 首选语言。
 
     第 2 步一旦有值就以它为准，**不再看系统语言**：系统设成中文、LANG 却特意
     留在 en_US.UTF-8 的人（日志、CI、工具链要英文）通常是真不想要中文。
     """
-    for tag in (os.environ.get("MACWAVE_LANG", ""),
+    for tag in (os.environ.get("WINWAVE_LANG", ""),
                 os.environ.get("LC_ALL", ""),
                 os.environ.get("LC_MESSAGES", ""),
                 os.environ.get("LANG", "")):

@@ -76,7 +76,7 @@ def client_version():
 
     for directory in candidates:
         values = read_state_values(directory / STATE_FILE_NAME)
-        version = (values.get("MACWAVE_VERSION") or "").strip()
+        version = (values.get("WINWAVE_VERSION") or "").strip()
         if version:
             return version
     return None

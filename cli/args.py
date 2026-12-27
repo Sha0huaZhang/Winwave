@@ -187,7 +187,7 @@ def dispatch(argv):
         import envfile
         envfile.apply()
 
-        # 用户设置文件里可能写的还是旧名（MACWAVE_API_DOMAIN）；再对齐一次，
+        # 用户设置文件里可能写的还是旧名（WINWAVE_API_DOMAIN）；再对齐一次，
         # 让「文件里一个名字、环境里另一个名字」也能同时生效。
         from envcompat import apply as apply_env_aliases
         apply_env_aliases()

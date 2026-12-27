@@ -55,9 +55,9 @@ UPDATE_TIMEOUT = 1800
 # 旗标名 → 传给 selfupdate.sh 的环境变量。原样传文本，让脚本自己再解析一次，
 # 保证「命令行怎么写就怎么生效」，两边不会各算一套。
 TIMEOUT_ENV = {
-    "--max-time": "MACWAVE_MAX_TIME",
-    "--connect-timeout": "MACWAVE_CONNECT_TIMEOUT",
-    "--content-time": "MACWAVE_CONTENT_TIME",
+    "--max-time": "WINWAVE_MAX_TIME",
+    "--connect-timeout": "WINWAVE_CONNECT_TIMEOUT",
+    "--content-time": "WINWAVE_CONTENT_TIME",
 }
 
 
@@ -280,7 +280,7 @@ def _asset_ids(tag):
     """
     url = domains.release_path("tags", tag)
     # fetch_text 会在 URL 带 user:pass@ 时改走 curl —— urllib 不认 userinfo，
-    # 会把它当成 host:port（镜像凭据写在 SUMMERWAVE_RELEASE_DOMAIN 里时必然失败）。
+    # 会把它当成 host:port（镜像凭据写在 WINWAVE_RELEASE_DOMAIN 里时必然失败）。
     text = domains.fetch_text(url, timeout=30)
     if text is None:
         raise RuntimeError(f"cannot read the release data for {tag}")
@@ -335,13 +335,13 @@ def _download_asset(asset, tag, destination):
 def _trusted_pub():
     """可信公钥的路径。
 
-    优先 MACWAVE_RSA_PUB（运维/测试自备）。否则从**当前安装树里的 lib/install.sh**
+    优先 WINWAVE_RSA_PUB（运维/测试自备）。否则从**当前安装树里的 lib/install.sh**
     里把内嵌的那份 PEM 抠出来 —— 与 bash 侧同一个锚点。
 
     为什么不用 <prefix>/Keys/macwave-rsa.pub.pem：那份与安装器/数据走同一条下载通道，
     能换数据的人也能换公钥，拿它验等于自证。
     """
-    override = os.environ.get("MACWAVE_RSA_PUB")
+    override = os.environ.get("WINWAVE_RSA_PUB")
     if override and os.path.isfile(override):
         return override
     if RSA_PUBLIC_KEY.strip():
@@ -474,12 +474,12 @@ def run_installer(tag, environment, overall_timeout):
         pub = _trusted_pub()
         if pub is None:
             print(f"{RED_BOLD}🌊 Error: no trusted public key; refusing to run an unsigned installer.{RESET}")
-            print(f"{RED_BOLD}🌊 Set MACWAVE_RSA_PUB=<pem path> if you are testing a mirror.{RESET}")
+            print(f"{RED_BOLD}🌊 Set WINWAVE_RSA_PUB=<pem path> if you are testing a mirror.{RESET}")
             sys.exit(1)
         if not _verify(script, signature, pub):
-            if os.environ.get("MACWAVE_ALLOW_UNSIGNED") == "1":
+            if os.environ.get("WINWAVE_ALLOW_UNSIGNED") == "1":
                 print(f"{YELLOW}🌊 Warning: the installer is not signed by the trusted key "
-                      f"(MACWAVE_ALLOW_UNSIGNED=1, continuing).{RESET}")
+                      f"(WINWAVE_ALLOW_UNSIGNED=1, continuing).{RESET}")
             else:
                 print(f"{RED_BOLD}🌊 Error: the installer is not signed by the trusted key.{RESET}")
                 print(f"{RED_BOLD}🌊 Refusing to run it: the bytes may have been altered after signing.{RESET}")
@@ -489,7 +489,7 @@ def run_installer(tag, environment, overall_timeout):
 
         # 升级模式：不打印首次安装才需要的 PATH 指引。
         environment = dict(environment)
-        environment["MACWAVE_SELFUPDATE"] = "1"
+        environment["WINWAVE_SELFUPDATE"] = "1"
         return subprocess.run(["/bin/bash", script], env=environment, timeout=overall_timeout)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -654,7 +654,7 @@ def _handle_selfupdate_locked(input_string=""):
     # 先看本机装的是什么，再决定要不要联网 —— 判断渠道不需要网络，
     # 早退一步就少一次「Fetching the latest version...」之后的失败。
     #
-    # 渠道是**这棵树跟的是哪条流**，记在 <prefix>/var/config.sh 的 MACWAVE_CHANNEL 里。
+    # 渠道是**这棵树跟的是哪条流**，记在 <prefix>/var/config.sh 的 WINWAVE_CHANNEL 里。
     # 0.1.0 起版本号是发布时刻，没有再能从版本串推出渠道的后缀。
     current = installed_version()
     current_build = installed_build()
@@ -781,24 +781,24 @@ def _handle_selfupdate_locked(input_string=""):
     # 安装根不传：它是写死的（config/platforminfo.py），脚本自己就知道，
     # 不必再靠环境变量捎带 —— 脚本会被复制到临时目录执行，传一个值反而多一处漂移。
     environment = dict(os.environ)
-    environment["MACWAVE_UPDATE_VERSION"] = latest
+    environment["WINWAVE_UPDATE_VERSION"] = latest
     # 编排脚本还要自己取一份 latest.toml（验签与哈希都对着那份），所以渠道也得传，
     # 否则它会去读正式版探针，验的是另一份数据。
-    environment["MACWAVE_UPDATE_CHANNEL"] = (
+    environment["WINWAVE_UPDATE_CHANNEL"] = (
         versioncompare.CHANNEL_STABLE if crossed_stream else channel)
     if latest_build:
-        environment["MACWAVE_UPDATE_BUILD"] = latest_build
+        environment["WINWAVE_UPDATE_BUILD"] = latest_build
     if crossed_stream:
         # 跨流必须全量：增量按目标分支的文件列表铺，盖在预发布树上就是两条线混装。
-        environment["MACWAVE_FULL_INSTALL"] = "1"
+        environment["WINWAVE_FULL_INSTALL"] = "1"
     if data.get("branch"):
-        environment["MACWAVE_UPDATE_BRANCH"] = data["branch"]
+        environment["WINWAVE_UPDATE_BRANCH"] = data["branch"]
     # 三档超时原样交给脚本，由它自己再解析一次
     for flag, value in timeout_raws.items():
         environment[TIMEOUT_ENV[flag]] = value
     if tls.enabled():
         # 脚本里的 curl 也要知道：-k 与 requests 的 verify=False 同义
-        environment["MACWAVE_SKIP_SSL"] = "1"
+        environment["WINWAVE_SKIP_SSL"] = "1"
 
     # 一轮更新要串行下载十几个文件，每个最多重试几次；单次超时被调大时，
     # 整体上限也要跟着放大，否则会在一半的地方被这里杀掉。

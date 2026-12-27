@@ -6,8 +6,8 @@
 #
 # 为什么要有这个文件：这些名字与默认值原先散在四处 ——
 #   net/domains.py       ENV_NAME / DEFAULTS / DESCRIPTION 三张表
-#   lib/mirrorinfo.py    PIP_ENV = "MACWAVE_PIP_INDEX" 与它自己的默认值
-#   config/configpaths.py 直接写 "MACWAVE_TEST"
+#   lib/mirrorinfo.py    PIP_ENV = "WINWAVE_PIP_INDEX" 与它自己的默认值
+#   config/configpaths.py 直接写 "WINWAVE_TEST"
 #   两份 shell 脚本        再各抄一份域名默认值（它们被 curl 下来直接执行，
 #                         没有本地文件可以 source，只能内联）
 # 前三处走散的症状是「同一次请求在 Python 侧用一个地址、在错误信息里写另一个」，
@@ -41,42 +41,42 @@ class Domain:
 # 键是内部代号（与 net/domains.py 的各 *_domain() 函数对应），值见上面。
 DOMAINS = {
     "api": Domain(
-        "SUMMERWAVE_API_DOMAIN",
+        "WINWAVE_API_DOMAIN",
         "https://raw.githubusercontent.com/SummerwaveOrg/SeaLane/HEAD",
         "package and dependency index"),
     # 默认指向 GitHub Releases：它的下载路径 /<tag>/<资产> 与静态镜像的 /<包名>/<文件>
     # 同形，所以国内镜像站只要 rsync 出同一棵树即可。指向仓库文件会被 git 的
     # 100 MiB 硬限拦住。
     "bottle": Domain(
-        "SUMMERWAVE_BOTTLE_DOMAIN",
+        "WINWAVE_BOTTLE_DOMAIN",
         "https://github.com/SummerwaveOrg/Bottle/releases/download",
         "prebuilt binary packages"),
     "deps": Domain(
-        "SUMMERWAVE_DEPS_DOMAIN",
+        "WINWAVE_DEPS_DOMAIN",
         "https://github.com/SummerwaveOrg/Bottle/releases/download",
         "dependency binaries"),
     "core": Domain(
-        "SUMMERWAVE_CORE_DOMAIN",
+        "WINWAVE_CORE_DOMAIN",
         "https://raw.githubusercontent.com/SummerwaveOrg/Summerwave",
         "Summerwave's own files"),
     # 「该装哪一版」的来源：GitHub 的发布列表（0.1.0 起版本号就是 tag，不再有
     # Selfupdate 仓库）。单独列成一条，是为了让离线测试能把整个接口换成本地假站点
     # —— 否则 `wave selfupdate` 无法离线验证。
     "release": Domain(
-        "SUMMERWAVE_RELEASE_DOMAIN",
+        "WINWAVE_RELEASE_DOMAIN",
         "https://api.github.com/repos/SummerwaveOrg/Summerwave",
         "the release list that says which version is current"),
     # 自带 CPython。默认空：空表示从 GitHub Release 的资产接口按 asset id 取
     # （那条路 302 到 CDN，实测 5 MB/s）。设了就走镜像，按文件名取
     # <域名>/<文件名> —— 静态站无法接受 asset id 寻址，所以两种模式不能合并。
     "python": Domain(
-        "SUMMERWAVE_PYTHON_DOMAIN",
+        "WINWAVE_PYTHON_DOMAIN",
         "",
         "the bundled CPython archive, addressed by file name"),
     # 内置运行时（自带 curl 等）。它们不是软件包，没有 SeaLane 记录，
     # 也不进 Shore/；单独一个仓库，发布节奏与安全边界都和普通包不同。
     "runtime": Domain(
-        "SUMMERWAVE_RUNTIME_DOMAIN",
+        "WINWAVE_RUNTIME_DOMAIN",
         "https://github.com/SummerwaveOrg/Runtime/releases/download",
         "built-in runtime binaries (the bundled curl)"),
 }
@@ -84,23 +84,23 @@ DOMAINS = {
 # pip 的索引。不在 DOMAINS 里：它不是「Summerwave 的数据源」，没有协议校验，
 # 只由 install.sh 装依赖时用，`wave mirror` 负责展示。
 #
-# 下面三个变量还带着历史包袱：品牌换到 Summerwave 之后它们该叫 SUMMERWAVE_*，
+# 下面三个变量还带着历史包袱：品牌换到 Summerwave 之后它们该叫 WINWAVE_*，
 # 但旧名在外面（用户的 shell 配置、CI、镜像脚本）到处都在用。config/envcompat.py
 # 让两个前缀互为别名 —— 这里写新名，旧名由它在进程启动时补齐。
-PIP_INDEX = "SUMMERWAVE_PIP_INDEX"
+PIP_INDEX = "WINWAVE_PIP_INDEX"
 PIP_DEFAULT = "https://pypi.org/simple"
 
 # 额外的根证书（PEM）。企业网络里 TLS 被中间设备重签、或自建镜像用私有 CA 时，
 # 把它指向那家 CA 的根证书，校验就能通过 —— 不用 --skip-ssl 把校验整个关掉。
 # 没设时行为不变（用系统自带的证书库）。
-CACERT = "SUMMERWAVE_CACERT"
+CACERT = "WINWAVE_CACERT"
 
 # 测试根：设了它，整个进程把那个目录当成 /。
-# 默认名是这一个；同义的 `SUMMERWAVE_TEST_ROOT` 也认（configpaths.test_root_name()
+# 默认名是这一个；同义的 `WINWAVE_TEST_ROOT` 也认（configpaths.test_root_name()
 # 逐个前缀看 `_TEST` 与 `_TEST_ROOT`，同一个前缀下 `_TEST` 优先）。Python 侧在
 # configpaths 里解析，两份 shell 各自解析同一个变量（它们可能被 curl 下来直接执行，
 # 拿不到 Python 的值；shell 侧用 `summerwave_alias_env` 做同样的新旧名补齐）。
-TEST_ROOT = "SUMMERWAVE_TEST"
+TEST_ROOT = "WINWAVE_TEST"
 
 
 def kinds():

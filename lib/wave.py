@@ -23,7 +23,7 @@ import args as args_module
 args_module.install_interrupt_handler()
 
 try:
-    # 环境变量的新旧名（SUMMERWAVE_* / MACWAVE_*）在这里先对齐：configerror 一上来
+    # 环境变量的新旧名（WINWAVE_* / WINWAVE_*）在这里先对齐：configerror 一上来
     # 就要读测试根，等不到分发前那一段。
     from envcompat import apply as apply_env_aliases
     apply_env_aliases()
