@@ -24,6 +24,14 @@ GREEN='\033[32m'
 YELLOW='\033[33m'
 RESET='\033[0m'
 
+# Windows（MSYS2/Cygwin）判定。
+mw_is_windows() {
+    case "$(uname -s 2>/dev/null || true)" in
+        MINGW*|MSYS*|CYGWIN*|Windows_NT) return 0 ;;
+    esac
+    return 1
+}
+
 # -------------------- 引入标记文件管理 --------------------
 
 MANAGER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -88,6 +96,11 @@ mw_parse_info() {
     # 缺省 0，老索引与依赖安装都照旧进 bin/。
     MW_SUDO="${lines[9]:-0}"
 
+    # Windows 侧 Python 传进来的路径可能带反斜杠；统一成正斜杠，
+    # 这样前缀匹配、相对路径、链接目标判断各平台一致。
+    MW_TARGET_DIR="${MW_TARGET_DIR//\\//}"
+    MW_PREFIX="${MW_PREFIX//\\//}"
+
     if [[ -z "$MW_NAME" || -z "$MW_VERSION" || -z "$MW_TARGET_DIR" || -z "$MW_PREFIX" || -z "$MW_BIN_NAME" ]]; then
         echo -e "${RED_BOLD}🌊 Error: Incomplete install info.${RESET}"
         exit 1
@@ -144,6 +157,20 @@ mw_locate_original_file() {
     echo "$found"
 }
 
+mw_sha256_file() {
+    # 跨平台的 sha256：不用 shasum（Windows/MSYS2 未必有），统一走自带 Python。
+    "$MW_PYTHON" - "$1" << 'PYEOF'
+import hashlib
+import sys
+
+digest = hashlib.sha256()
+with open(sys.argv[1], "rb") as handle:
+    for chunk in iter(lambda: handle.read(1 << 20), b""):
+        digest.update(chunk)
+print(digest.hexdigest())
+PYEOF
+}
+
 mw_verify_sha256() {
     local original_file="$1"
     local expected_sha256="$2"
@@ -154,7 +181,7 @@ mw_verify_sha256() {
     # 依赖安装不会带这个变量（它只设在包的子进程环境里）。
     if [[ "${MW_UNVERIFIED_PAYLOAD:-0}" == "1" ]]; then
         local actual_unverified
-        actual_unverified=$(shasum -a 256 "$original_file" | awk '{print $1}')
+        actual_unverified=$(mw_sha256_file "$original_file")
         echo -e "${YELLOW}🌊 Warning: checksum NOT verified — this payload came from the upstream release,${RESET}"
         echo -e "${YELLOW}🌊          not from the mirror, so it differs from the index value.${RESET}"
         echo -e "${YELLOW}🌊          Got: $actual_unverified${RESET}"
@@ -180,7 +207,7 @@ mw_verify_sha256() {
 
     echo "🌊 Verifying SHA256..."
     local actual_sha256
-    actual_sha256=$(shasum -a 256 "$original_file" | awk '{print $1}')
+    actual_sha256=$(mw_sha256_file "$original_file")
 
     if [[ "$actual_sha256" != "$expected_sha256" ]]; then
         echo -e "${RED_BOLD}🌊 Error: SHA256 verification failed. Removing corrupted file.${RESET}"
@@ -205,6 +232,10 @@ mw_looks_like_program() {
     case "$magic" in
         cffaedfe|cefaedfe|cafebabe|bebafeca|7f454c46) return 0 ;;
     esac
+    # Windows PE（MZ 头，4d5a）
+    case "$magic" in
+        4d5a*) return 0 ;;
+    esac
     [[ "$(head -c 2 "$file" 2>/dev/null)" == '#!' ]]
 }
 
@@ -220,7 +251,7 @@ mw_extract_binary() {
             mkdir -p "$extract_dir"
 
             # 解压脚本的输出全部转 stderr，保证本函数的 stdout 只有二进制路径
-            if ! /bin/bash "$unzip_script" "$original_file" "$extract_dir" >&2; then
+            if ! "$BASH" "$unzip_script" "$original_file" "$extract_dir" >&2; then
                 echo -e "${RED_BOLD}🌊 Error: Extraction failed.${RESET}" >&2
                 rm -rf "$extract_dir"
                 exit 1
@@ -329,7 +360,7 @@ mw_extract_all() {
             mkdir -p "$extract_dir"
 
             # 解压脚本的输出全部转 stderr，保证本函数的 stdout 只有目录路径
-            if ! /bin/bash "$unzip_script" "$original_file" "$extract_dir" >&2; then
+            if ! "$BASH" "$unzip_script" "$original_file" "$extract_dir" >&2; then
                 echo -e "${RED_BOLD}🌊 Error: Extraction failed.${RESET}" >&2
                 rm -rf "$extract_dir"
                 exit 1
@@ -552,7 +583,7 @@ mw_assert_no_escaping_links() {
         exit 1
     fi
 
-    if ! python3 "$checker" --check-links "$tree" "${MW_NAME}@${MW_VERSION}"; then
+    if ! "$MW_PYTHON" "$checker" --check-links "$tree" "${MW_NAME}@${MW_VERSION}"; then
         # assert_links_inside 已经把所有细节打在 stderr，这里只补一句「没装」，
         # 免得用户以为半成品已经落地。
         if [[ -n "$cleanup" && -d "$cleanup" ]]; then
@@ -726,25 +757,30 @@ mw_install_artifact() {
     if [[ "$MW_SUDO" == "1" ]]; then
         : > "$MW_TARGET_DIR/$MW_SUDO_MARKER"
 
-        # 真正的“必须 sudo”：目标归 root，普通用户没有执行位。
-        # sbin 目录保持 0755，保证 PATH 查找/command -v 正常；限制落在目标上。
-        local protected
-        if [[ "$MW_INSTALL_MODE" == "tree" ]]; then
-            protected="$MW_TARGET_DIR/bin"
+        # Windows 没有 root/sudo 语义（也无可用的 chown），跳过权限收紧。
+        if mw_is_windows; then
+            :
         else
-            protected="$MW_TARGET_DIR/$MW_BIN_NAME"
-        fi
-        chown -R 0:0 "$MW_TARGET_DIR" || {
-            echo -e "${RED_BOLD}🌊 Error: cannot chown the sudo package to root:wheel.${RESET}" >&2
-            exit 1
-        }
-        chmod 700 "$protected" || {
-            echo -e "${RED_BOLD}🌊 Error: cannot make $protected root-only.${RESET}" >&2
-            exit 1
-        }
-        if [[ -d "$MW_PREFIX/sbin" ]]; then
-            chown 0:0 "$MW_PREFIX/sbin" || true
-            chmod 755 "$MW_PREFIX/sbin" || true
+            # 真正的“必须 sudo”：目标归 root，普通用户没有执行位。
+            # sbin 目录保持 0755，保证 PATH 查找/command -v 正常；限制落在目标上。
+            local protected
+            if [[ "$MW_INSTALL_MODE" == "tree" ]]; then
+                protected="$MW_TARGET_DIR/bin"
+            else
+                protected="$MW_TARGET_DIR/$MW_BIN_NAME"
+            fi
+            chown -R 0:0 "$MW_TARGET_DIR" || {
+                echo -e "${RED_BOLD}🌊 Error: cannot chown the sudo package to root:wheel.${RESET}" >&2
+                exit 1
+            }
+            chmod 700 "$protected" || {
+                echo -e "${RED_BOLD}🌊 Error: cannot make $protected root-only.${RESET}" >&2
+                exit 1
+            }
+            if [[ -d "$MW_PREFIX/sbin" ]]; then
+                chown 0:0 "$MW_PREFIX/sbin" || true
+                chmod 755 "$MW_PREFIX/sbin" || true
+            fi
         fi
     fi
 
