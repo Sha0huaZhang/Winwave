@@ -1,0 +1,29 @@
+# 行尾规则：仓库里一律存 LF，检出也一律 LF（Windows 上也是）。
+# 否则 Windows 检出成 CRLF 会让 bash 脚本在 MSYS2/Git Bash 里报
+# `\r: command not found`，Python 也会把 `\r` 算进字符串。
+* text=auto eol=lf
+
+# cmd.exe 对 CRLF 最稳（标签 / goto 在纯 LF 下有坑）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# PowerShell 用 LF 即可
+*.ps1 text eol=lf
+
+# 二进制：不做任何行尾转换，否则会损坏
+*.exe   binary
+*.dll   binary
+*.pyd   binary
+*.pyc   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.zip   binary
+*.tar   binary
+*.gz    binary
+*.tgz   binary
+*.xz    binary
+*.bz2   binary
+*.conda binary
