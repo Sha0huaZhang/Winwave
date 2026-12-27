@@ -56,6 +56,93 @@ require_link_guard() {
     fi
 }
 
+# Windows（MSYS2/Cygwin）没有 unzip/gzip/bzip2/xz 这些命令，tar 的行为也不一致：
+# 这些格式统一交给自带 Python 的标准库（zipfile/tarfile/lzma/bz2/gzip），
+# 链接检查复用同一份 configpaths.tar_guard()，与 macOS/Linux 行为一致。
+mw_is_windows() {
+    case "$(uname -s 2>/dev/null || true)" in
+        MINGW*|MSYS*|CYGWIN*|Windows_NT) return 0 ;;
+    esac
+    return 1
+}
+
+if mw_is_windows; then
+    case "$ARCHIVE_PATH" in
+        *.zip|*.tar.gz|*.tgz|*.tar.bz2|*.tbz2|*.tar.xz|*.txz|*.tar|*.gz|*.bz2)
+            require_link_guard
+            "$PYTHON" - "$ARCHIVE_PATH" "$EXTRACT_DIR" "$LINK_GUARD_POLICY" << 'PYEOF'
+import bz2
+import gzip
+import importlib.util
+import lzma
+import os
+import shutil
+import sys
+import tarfile
+import zipfile
+
+archive, dest, policy = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, os.path.dirname(policy))
+spec = importlib.util.spec_from_file_location("configpaths", policy)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+os.makedirs(dest, exist_ok=True)
+lower = archive.lower()
+
+
+def extract_tar(**kwargs):
+    guard = module.tar_guard(dest)
+
+    def checked(member, dest_path):
+        try:
+            return guard(member, dest_path)
+        except ValueError as error:
+            print(f"🌊 Error: {error}", file=sys.stderr)
+            raise SystemExit(3)
+
+    with tarfile.open(**kwargs) as tar:
+        tar.extractall(dest, filter=checked)
+
+
+if lower.endswith(".zip"):
+    # zipfile 不建符号链接（按普通文件解出），且会剥掉绝对路径与 ".."。
+    with zipfile.ZipFile(archive) as zf:
+        zf.extractall(dest)
+elif lower.endswith((".tar.gz", ".tgz")):
+    extract_tar(name=archive, mode="r:gz")
+elif lower.endswith((".tar.bz2", ".tbz2")):
+    extract_tar(name=archive, mode="r:bz2")
+elif lower.endswith((".tar.xz", ".txz")):
+    extract_tar(name=archive, mode="r:xz")
+elif lower.endswith(".tar"):
+    extract_tar(name=archive, mode="r")
+elif lower.endswith(".gz"):
+    out = os.path.join(dest, os.path.basename(archive[:-3]))
+    with gzip.open(archive, "rb") as source, open(out, "wb") as target:
+        shutil.copyfileobj(source, target)
+elif lower.endswith(".bz2"):
+    out = os.path.join(dest, os.path.basename(archive[:-4]))
+    with bz2.open(archive, "rb") as source, open(out, "wb") as target:
+        shutil.copyfileobj(source, target)
+elif lower.endswith(".xz"):
+    out = os.path.join(dest, os.path.basename(archive[:-3]))
+    with lzma.open(archive, "rb") as source, open(out, "wb") as target:
+        shutil.copyfileobj(source, target)
+else:
+    print(f"🌊 Error: Unsupported archive format: {archive}", file=sys.stderr)
+    sys.exit(1)
+PYEOF
+            rc=$?
+            if [[ "$rc" -ne 0 ]]; then
+                exit 1
+            fi
+            echo "🌊 Extraction successful!"
+            exit 0
+            ;;
+    esac
+fi
+
 # 根据文件后缀选择解压命令
 case "$ARCHIVE_PATH" in
     *.zip)
