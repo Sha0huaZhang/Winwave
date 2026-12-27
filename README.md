@@ -17,7 +17,7 @@ Winwave 是 Summerwave 的独立分叉，目标是在 Windows 上提供同一套
 
 - 平台判断集中在单一模块（对应上游 `config/platforminfo.py`），其余走能力探测
 - 冷启动安装脚本采用 PowerShell：`lib/install.ps1` + 薄 `.bat` 入口
-- 安装根（prefix）计划为机器级共享目录 `C:\ProgramData\Summerwave`
+- 安装根（prefix）计划为机器级共享目录 `C:\ProgramData\Winwave`
 - 安装/解包/依赖核心逻辑尽量迁入跨平台 Python
 - 面向原生 Windows 运行的验证走 CI 的 `windows-latest`
 

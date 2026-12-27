@@ -20,7 +20,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 # 安装根：写死，不读环境变量、不提供 --dir-option（与上游一致）。
-$script:Prefix = 'C:\ProgramData\Summerwave'
+$script:Prefix = 'C:\ProgramData\Winwave'
 
 $script:IsRaw = $false
 $script:IsVerbose = $false

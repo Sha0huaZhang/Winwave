@@ -51,11 +51,12 @@ def host_os_name():
 
 # 默认安装根。三个平台的共享安装位置不同，理由见 docs 里「共享安装放在哪里」：
 # macOS 用 /opt（没人占的空地、不受 SIP 保护）；Linux 用服务账户的家目录；
-# Windows 用机器级共享目录：C:\ProgramData\Summerwave（写在 C:，与上游「写死路径」一致）。
+# Windows 用机器级共享目录：C:\ProgramData\Winwave（写在 C:，与上游「写死路径」一致；
+# Windows 是新平台，用分叉自己的名字，不沿用上游的旧目录名）。
 _PREFIX_BY_OS = {
     "macos": "/opt/macwave",
     "linux": "/home/linuxwave/.linuxwave",
-    "windows": r"C:\ProgramData\Summerwave",
+    "windows": r"C:\ProgramData\Winwave",
 }
 
 
