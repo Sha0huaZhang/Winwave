@@ -51,19 +51,16 @@ def host_os_name():
 
 # 默认安装根。三个平台的共享安装位置不同，理由见 docs 里「共享安装放在哪里」：
 # macOS 用 /opt（没人占的空地、不受 SIP 保护）；Linux 用服务账户的家目录；
-# Windows 用机器级共享目录 %ProgramData%（盘符不固定，所以读环境变量而不是写死 C:）。
+# Windows 用机器级共享目录：C:\ProgramData\Summerwave（写在 C:，与上游「写死路径」一致）。
 _PREFIX_BY_OS = {
     "macos": "/opt/macwave",
     "linux": "/home/linuxwave/.linuxwave",
+    "windows": r"C:\ProgramData\Summerwave",
 }
 
 
 def default_prefix():
     """写死的安装根；认不出平台就抛 UnsupportedPlatform（不猜）。"""
-    if IS_WINDOWS:
-        from pathlib import Path
-        program_data = os.environ.get("ProgramData") or r"C:\ProgramData"
-        return str(Path(program_data) / "Summerwave")
     return _PREFIX_BY_OS[host_os_name()]
 
 
