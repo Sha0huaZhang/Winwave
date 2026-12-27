@@ -15,6 +15,12 @@ Winwave 是 [Summerwave](https://github.com/SummerwaveOrg/Summerwave) 的 **Wind
 - 安装根（prefix）写死、每平台一处，没有 `--dir-option`。
 - 保留上游版权声明；改动上游约定时先改文档再改代码。
 
+## PowerShell
+
+- 参数一律写**全称**，不要用短选项/前缀匹配：写 `-Resource`，不要写 `-Res`；
+  写 `-Force`，不要写 `-Fo`。短名依赖 PowerShell 的参数前缀消歧规则，既难读，
+  也会在参数集变化时变成歧义或误绑定。
+
 ## 状态
 
-仓库处于早期脚手架阶段，实现代码尚未搬入。详见 [README.md](./README.md)。
+仓库处于早期脚手架阶段，Python 源码树已导入（见 [README.md](./README.md)）。
