@@ -1,0 +1,33 @@
+# ========== Python ==========
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# ========== 临时文件 ==========
+*.tmp
+*.partial
+tmp/
+*.bak
+*.bak_*
+
+# ========== Windows 运行时产物 ==========
+Thumbs.db
+Desktop.ini
+*.exe
+*.msi
+
+# ========== 下载/构建产物 ==========
+dist/
+*.zip
+*.tar.gz
+*.tgz
+*.xz
+*.bz2
+*.conda
+
+# ========== 本地私有脚本（不进仓库）==========
+LOCAL-*
+**/LOCAL-*
