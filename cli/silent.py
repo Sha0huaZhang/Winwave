@@ -77,11 +77,11 @@ def strip(words):
 
     返回 (剩下的 words, 是否静默, 是否保留错误)。写法与 upgrader 处理 -X 一致：
 
-        wave install jq -s          单个
-        wave install jq --silent    长写法
-        wave upgrade jq -sX         合并（s 与 X 都在这一簇里）
-        wave upgrade jq -CsX        合并里夹着别的短旗标
-        wave install jq -sS         静默但保留错误（curl 的 -sS）
+        winwave install jq -s          单个
+        winwave install jq --silent    长写法
+        winwave upgrade jq -sX         合并（s 与 X 都在这一簇里）
+        winwave upgrade jq -CsX        合并里夹着别的短旗标
+        winwave install jq -sS         静默但保留错误（curl 的 -sS）
 
     只处理单横线短旗标簇，`--skip-ssl` 这类长旗标不受影响（`s`/`S` 不在
     `--` 开头的那一类里找）。包名不以 `-` 开头，所以不会被误伤。
@@ -117,7 +117,7 @@ def apply(words, command):
 
     位置必须在分发之前，而且必须**从 argv 里拿掉**这些旗标：各 handler 的旗标
     白名单里没有它们（按命令各自校验，加进去要改十几处），留着的话
-    `wave install jq -s` 会报「illegal option -s」。
+    `winwave install jq -s` 会报「illegal option -s」。
 
     静默优先于啰嗦：同时给了 -v，-v 会被各模块的 verbose 判定挡掉。
     静默也优先于 --raw：什么都不打的时候，怎么打已经无所谓了。
@@ -361,10 +361,10 @@ def unknown(kind, value):
     非静默时的输出是「报错 + 可能建议 + 整篇帮助」，那对人是好事，
     对脚本是灾难 —— 所以静默给它一个固定形状：
 
-        wave: unknown command: update
-        wave: unknown flag: -q
+        winwave: unknown command: update
+        winwave: unknown flag: -q
     """
-    print(f"wave: unknown {kind}: {value}", file=sys.stderr)
+    print(f"winwave: unknown {kind}: {value}", file=sys.stderr)
 
 
 def misplaced(flag, description):
@@ -373,7 +373,7 @@ def misplaced(flag, description):
     不能用 unknown() —— 那会让人以为拼错了拼写，去反复改大小写；
     真正的原因是命令选错了。
     """
-    print(f"wave: {description}", file=sys.stderr)
+    print(f"winwave: {description}", file=sys.stderr)
 
 
 def flush():

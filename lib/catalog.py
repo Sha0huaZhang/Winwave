@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # catalog.py
-# 本地索引的取件、校验与两条命令（`wave catalog` / `wave index`）。
+# 本地索引的取件、校验与两条命令（`winwave catalog` / `winwave index`）。
 #
 # 索引在服务器上是几百个文件，而客户端几乎每次都要「一堆包的描述 + 版本」。
 # scripts/build_catalog.py 把它投影成一个文件，这里负责取回来存进本地快照
@@ -37,7 +37,7 @@ except ImportError:
     print(f"{RED_BOLD}🌊 Error: 'requests' library is not installed.{RESET}")
     sys.exit(1)
 
-# 取件结果。字符串直接进 `wave index --json`，叫法固定下来 GUI 才好分支。
+# 取件结果。字符串直接进 `winwave index --json`，叫法固定下来 GUI 才好分支。
 UPDATED = "updated"
 UNCHANGED = "not-modified"
 FAILED = "failed"
@@ -77,7 +77,7 @@ def _expected_digest(timeout):
 def refresh(budget=None, force=False, timeout=None):
     """把快照刷新一次。返回 {"status", "detail", "bytes"}，不抛异常。
 
-    force=True 时不带 If-None-Match：`wave index refresh` 是用户明确要「重新取一份」。
+    force=True 时不带 If-None-Match：`winwave index refresh` 是用户明确要「重新取一份」。
     """
     timeout = timeout or DEFAULT_TIMEOUT
     url = domains.catalog_url()
@@ -131,7 +131,7 @@ def ensure(max_age=indexcache.DEFAULT_MAX_AGE, force=False, timeout=None):
         return document, "refreshed"
     if document is not None:
         # 刷新失败但旧快照读得动：几百个包的一览比「什么都查不到」有用，
-        # 过期这件事由 `wave index` 明说。
+        # 过期这件事由 `winwave index` 明说。
         return document, "stale"
     return None, "missing"
 
@@ -230,7 +230,7 @@ def aliases_by_package(timeout=None):
     return table
 
 
-# -------------------- 命令：wave catalog --------------------
+# -------------------- 命令：winwave catalog --------------------
 
 def as_document(document):
     """给 GUI 的浏览页：一个包一条，版本只列本机能装的。"""
@@ -294,8 +294,8 @@ def split_arguments(input_string, command):
             elif name == "--verbose":
                 pass
             else:
-                steplog.fail(f"illegal option {name} for `wave {command}`",
-                             hint=[f"run `wave {command} --help` to see the options"],
+                steplog.fail(f"illegal option {name} for `winwave {command}`",
+                             hint=[f"run `winwave {command} --help` to see the options"],
                              usage=True)
             continue
         for letter in flags.short_cluster(word) or "":
@@ -303,8 +303,8 @@ def split_arguments(input_string, command):
                 continue
             if letter == "h":
                 continue
-            steplog.fail(f"illegal option -{letter} for `wave {command}`",
-                         hint=[f"run `wave {command} --help` to see the options"],
+            steplog.fail(f"illegal option -{letter} for `winwave {command}`",
+                         hint=[f"run `winwave {command} --help` to see the options"],
                          usage=True)
     return operands, as_json, force
 
@@ -316,12 +316,12 @@ def _timeout_for(input_string):
 
 
 def handle_catalog(input_string):
-    """`wave catalog`：把索引的一览整份打出来（默认内容，--json 给 GUI）。"""
+    """`winwave catalog`：把索引的一览整份打出来（默认内容，--json 给 GUI）。"""
     operands, as_json, force = split_arguments(input_string, "catalog")
     for word in operands:
-        steplog.fail(f"wave catalog takes no argument, got {word!r}",
-                     hint=["wave catalog", "wave catalog --json",
-                           "wave info <package> for a single package"])
+        steplog.fail(f"winwave catalog takes no argument, got {word!r}",
+                     hint=["winwave catalog", "winwave catalog --json",
+                           "winwave info <package> for a single package"])
     _timeout_for(input_string)
 
     document, source = ensure(force=force)
@@ -343,7 +343,7 @@ def handle_catalog(input_string):
     return 0
 
 
-# -------------------- 命令：wave index --------------------
+# -------------------- 命令：winwave index --------------------
 
 ACTIONS = ("status", "refresh", "clear")
 
@@ -367,15 +367,15 @@ def index_status():
 
 
 def handle_index(input_string):
-    """`wave index [status|refresh|clear]`：本地快照的体检与维护。"""
+    """`winwave index [status|refresh|clear]`：本地快照的体检与维护。"""
     operands, as_json, _force = split_arguments(input_string, "index")
     action = operands[0] if operands else "status"
     if action not in ACTIONS:
-        steplog.fail(f"unknown action {action!r} for `wave index`",
-                     hint=[f"wave index {name}" for name in ACTIONS])
+        steplog.fail(f"unknown action {action!r} for `winwave index`",
+                     hint=[f"winwave index {name}" for name in ACTIONS])
     if len(operands) > 1:
-        steplog.fail(f"wave index takes one action, got {len(operands)}",
-                     hint=[f"wave index {name}" for name in ACTIONS])
+        steplog.fail(f"winwave index takes one action, got {len(operands)}",
+                     hint=[f"winwave index {name}" for name in ACTIONS])
     _timeout_for(input_string)
 
     if action == "clear":
@@ -410,7 +410,7 @@ def handle_index(input_string):
 
     if not payload["exists"]:
         print("🌊 No local index yet.")
-        print("🌊 Next      wave index refresh")
+        print("🌊 Next      winwave index refresh")
         return 0
 
     print(f"🌊 Path      {payload['path']}")
@@ -422,24 +422,24 @@ def handle_index(input_string):
     return 0
 
 
-# -------------------- 命令：wave update --------------------
+# -------------------- 命令：winwave update --------------------
 
 def handle_update(input_string):
-    """`wave update`：把本地索引刷新一次（不是更新 wave 自己，那是 selfupdate）。
+    """`winwave update`：把本地索引刷新一次（不是更新 winwave 自己，那是 selfupdate）。
 
-    为什么要一条独立命令：`wave index refresh` 说得准确，但没人猜得到；
-    而 `wave update` 是大家在包管理器里习惯的那个词。两者的区别必须在名字上
-    就分得清 —— 刷新索引不动安装树，`wave selfupdate` 才会换掉 wave 本身。
+    为什么要一条独立命令：`winwave index refresh` 说得准确，但没人猜得到；
+    而 `winwave update` 是大家在包管理器里习惯的那个词。两者的区别必须在名字上
+    就分得清 —— 刷新索引不动安装树，`winwave selfupdate` 才会换掉 winwave 本身。
 
-    也**不**顺手升级已装的包：那是 `wave upgrade`。自动做会让人以为「更新一下
+    也**不**顺手升级已装的包：那是 `winwave upgrade`。自动做会让人以为「更新一下
     索引」结果改了系统里的东西。
     """
     operands, as_json, _force = split_arguments(input_string, "update")
     for word in operands:
-        steplog.fail(f"wave update takes no argument, got {word!r}",
-                     hint=["wave update", "wave update --json",
-                           "wave upgrade upgrades installed packages",
-                           "wave selfupdate updates wave itself"])
+        steplog.fail(f"winwave update takes no argument, got {word!r}",
+                     hint=["winwave update", "winwave update --json",
+                           "winwave upgrade upgrades installed packages",
+                           "winwave selfupdate updates winwave itself"])
     _timeout_for(input_string)
 
     result = refresh(force=True)
@@ -469,12 +469,12 @@ def handle_update(input_string):
               f"({payload.get('packages', 0)} package(s)).{RESET}")
     else:
         print(f"🌊 Index {status} ({result['detail']}).")
-    print("🌊 Nothing was installed or upgraded; `wave upgrade` does that, "
-          "`wave selfupdate` updates wave itself.")
+    print("🌊 Nothing was installed or upgraded; `winwave upgrade` does that, "
+          "`winwave selfupdate` updates winwave itself.")
     return 0
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("🌊 This module is used by wave; run `wave catalog` instead.")
-    sys.exit(handle_catalog("wave catalog " + " ".join(sys.argv[1:])))
+        sys.exit("🌊 This module is used by winwave; run `winwave catalog` instead.")
+    sys.exit(handle_catalog("winwave catalog " + " ".join(sys.argv[1:])))

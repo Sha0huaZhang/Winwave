@@ -8,8 +8,8 @@
 # --proxy / --max-time / --connect-timeout / --content-time。
 #
 # 为什么必须只有一份：同一个 --proxy，install 会校验协议、再写进 requests 的
-# proxies；selfupdate 只从环境变量拿值，于是 `wave selfupdate --proxy foo` 一声不响
-# 地忽略，`wave install jq --proxy foo` 报错退出。旗标的**含义**不该取决于哪条
+# proxies；selfupdate 只从环境变量拿值，于是 `winwave selfupdate --proxy foo` 一声不响
+# 地忽略，`winwave install jq --proxy foo` 报错退出。旗标的**含义**不该取决于哪条
 # 命令在读它。解析与校验收到这里之后，同样的输入在任何命令下都得到同样的结果、
 # 同样的报错与同样的退出码。
 #
@@ -501,7 +501,7 @@ def split_operands(tokens):
 
 # -------------------- 竖列排版 --------------------
 
-# `wave list` 与 `wave linkquery` 都要把若干短条目排成竖列。规则只有一份：
+# `winwave list` 与 `winwave linkquery` 都要把若干短条目排成竖列。规则只有一份：
 # 列优先（自上而下填满一列再换下一列，与 `brew list`、`ls` 一致），行尾不补空格。
 #
 # 🌊 在终端占两列宽，但 len("🌊 ") 是 2 —— 宽度计算按 3 列算，别用 len()。

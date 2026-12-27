@@ -183,7 +183,7 @@ def dep_dir(name, version, prefix=None):
 
 def self_install_root():
     # 本模块装在 <prefix>/config/configpaths.py，所以安装根是它的上两级。
-    # 用 resolve() 是为了兼容经软链接调用的情况（<prefix>/lib/wave 就是个启动器）。
+    # 用 resolve() 是为了兼容经软链接调用的情况（<prefix>/lib/winwave 就是个启动器）。
     return Path(__file__).resolve().parent.parent
 
 

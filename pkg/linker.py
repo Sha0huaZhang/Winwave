@@ -10,10 +10,10 @@
 # 靠 Note 里的 requested 区分 —— 所以这里不用再分「包目录」与「依赖目录」。
 #
 # 每个可执行文件有两条链接：
-#   - 不带版本号 {命令}        —— 跟随最高版本，安装/卸载会自动改指，`wave link` / `unlink` 管它；
+#   - 不带版本号 {命令}        —— 跟随最高版本，安装/卸载会自动改指，`winwave link` / `unlink` 管它；
 #   - 带版本号   {命令}@{版本} —— 每个已装版本各一条，`{命令}@{版本}` 永远可以直接调用，
-#                                 不受 `wave unlink` 与 `--no-link` 影响。
-# 早期装的包可以用 `wave link` 补上不带版本号的链接，`wave relink` 补上缺的链接。
+#                                 不受 `winwave unlink` 与 `--no-link` 影响。
+# 早期装的包可以用 `winwave link` 补上不带版本号的链接，`winwave relink` 补上缺的链接。
 
 import os
 import sys
@@ -75,7 +75,7 @@ except ModuleNotFoundError as error:
 # -------------------- 安装状态查询 --------------------
 
 def installed_versions(name):
-    # Shore/{名称}/ 下的版本号列表（名称即 `wave list` 显示的那个）
+    # Shore/{名称}/ 下的版本号列表（名称即 `winwave list` 显示的那个）
     name = require_safe_token(name, "package name")
     versions = []
     package = PAYLOAD / name
@@ -128,7 +128,7 @@ def _require_sudo_write(name):
         # 测试树/自定义安装根可能仍是当前用户可写；按实际情况放行。
         return
     print(f"{RED_BOLD}🌊 Error: {name} is a sudo package; use sudo.{RESET}")
-    print(f"{YELLOW}🌊   sudo {PREFIX}/bin/wave link {name}{RESET}")
+    print(f"{YELLOW}🌊   sudo {PREFIX}/bin/winwave link {name}{RESET}")
     sys.exit(1)
 
 
@@ -144,7 +144,7 @@ def link_target(name, version, bin_name=None):
 
 def extra_bin_names(name, version):
     # 整树包 bin/ 下除主命令之外的可执行文件名。与 surfboard/depsmanager.sh
-    # 装完那一刻做的事保持一致：那边是当场逐条 ln，这边给 `wave link` 补链用。
+    # 装完那一刻做的事保持一致：那边是当场逐条 ln，这边给 `winwave link` 补链用。
     if not is_tree_package(name, version):
         return []
 
@@ -221,8 +221,8 @@ def unversioned_links():
             if entry.name.startswith("."):
                 continue
             if entry.is_symlink() and "@" not in entry.name:
-                # bin/wave -> ../lib/wave 是客户端入口，不是软件包链接；
-                # 把它当成包名交给 `unlink --all` 会删掉 wave 自己。
+                # bin/winwave -> ../lib/winwave 是客户端入口，不是软件包链接；
+                # 把它当成包名交给 `unlink --all` 会删掉 winwave 自己。
                 if _owner_from_target(os.readlink(entry)) is None:
                     continue
                 names.append(entry.name)
@@ -433,7 +433,7 @@ def link_package(name, requested_version=None):
 # -------------------- 命令解析 --------------------
 
 def _unlinked_file():
-    # `wave unlink` 记下的「这个名字我不要链接」。没有状态目录（开发目录）时返回 None ——
+    # `winwave unlink` 记下的「这个名字我不要链接」。没有状态目录（开发目录）时返回 None ——
     # 那种情况本来也没有可撤销的意图，重新补链是对的。
     state_dir = internal_state_dir()
     return (state_dir / "unlinked") if state_dir else None
@@ -477,8 +477,8 @@ def relink_missing(packages=None):
     那条命令就永远找不到。这里的规则与安装那一刻相同（见 create_link）：
     整树包 bin/ 下每个可执行文件都该有一条不带版本号的链接。
 
-    只补缺的，是因为已有链接可能指向另一个版本（重指是 `wave link` 的事）。
-    `wave unlink` 明确说「不要」的那些名字也跳过 —— 否则用户撤掉的链接
+    只补缺的，是因为已有链接可能指向另一个版本（重指是 `winwave link` 的事）。
+    `winwave unlink` 明确说「不要」的那些名字也跳过 —— 否则用户撤掉的链接
     会被一条 pip 命令悄悄装回来。
     """
     refused = read_unlinked()
@@ -534,7 +534,7 @@ def handle_relink_command(input_string=""):
 
 
 def parse_targets(input_string):
-    # 形如 "wave link ffmpeg@latest -a"；返回 (是否 --all, [目标...])
+    # 形如 "winwave link ffmpeg@latest -a"；返回 (是否 --all, [目标...])
     words = input_string.split()[2:]
 
     everything = False
@@ -547,7 +547,7 @@ def parse_targets(input_string):
     return everything, targets
 
 
-# -------------------- wave link --------------------
+# -------------------- winwave link --------------------
 
 def handle_link_command(input_string=""):
     everything, targets = parse_targets(input_string)
@@ -559,7 +559,7 @@ def handle_link_command(input_string=""):
             sys.exit(0)
 
     if not targets:
-        print(f"{RED_BOLD}🌊 Error: Nothing to link. Use 'wave link <name>@latest' or 'wave link --all'.{RESET}")
+        print(f"{RED_BOLD}🌊 Error: Nothing to link. Use 'winwave link <name>@latest' or 'winwave link --all'.{RESET}")
         sys.exit(1)
 
     linked = 0
@@ -599,7 +599,7 @@ def handle_link_command(input_string=""):
     sys.exit(0)
 
 
-# -------------------- wave unlink --------------------
+# -------------------- winwave unlink --------------------
 
 def handle_unlink_command(input_string=""):
     everything, targets = parse_targets(input_string)
@@ -611,7 +611,7 @@ def handle_unlink_command(input_string=""):
             sys.exit(0)
 
     if not targets:
-        print(f"{RED_BOLD}🌊 Error: Nothing to unlink. Use 'wave unlink <name>' or 'wave unlink --all'.{RESET}")
+        print(f"{RED_BOLD}🌊 Error: Nothing to unlink. Use 'winwave unlink <name>' or 'winwave unlink --all'.{RESET}")
         sys.exit(1)
 
     unlinked = 0
@@ -634,7 +634,7 @@ def handle_unlink_command(input_string=""):
     sys.exit(0)
 
 
-# -------------------- wave linkquery --------------------
+# -------------------- winwave linkquery --------------------
 
 NOT_LINKED = "(not linked)"
 
@@ -675,7 +675,7 @@ def report_all_links(raw=False):
     「is not linked」并以 1 退出 —— 而链接其实好得很。名单取自 bin/，才是包。
 
     `--raw` 给的是**完整链接表**：每一条不带版本号的链接一行 `名字@版本`，
-    含整树包的附属命令，不含没链接的包。与 `wave list --raw` 同一种形状。
+    含整树包的附属命令，不含没链接的包。与 `winwave list --raw` 同一种形状。
     """
     if not unversioned_links():
         if not raw:
@@ -729,11 +729,11 @@ def report_all_links(raw=False):
 
 
 def handle_linkquery_command(input_string=""):
-    # 查询不带版本号的链接当前指向哪个版本：wave linkquery ffmpeg -> 🌊 ffmpeg => 9.0
+    # 查询不带版本号的链接当前指向哪个版本：winwave linkquery ffmpeg -> 🌊 ffmpeg => 9.0
     everything, targets = parse_targets(input_string)
     raw = "--raw" in input_string.split()
 
-    # 裸 `wave linkquery` 与 `--all` 同义：这个命令不带参数时，想问的就是「全都
+    # 裸 `winwave linkquery` 与 `--all` 同义：这个命令不带参数时，想问的就是「全都
     # 指向哪儿」。报「缺包名」等于让用户再敲一次 -a，没有第二种可能想表达的意思。
     if everything or not targets:
         report_all_links(raw)
@@ -780,11 +780,11 @@ def handle_linkquery_command(input_string=""):
 def main():
     words = sys.argv[1:]
     if words and words[0] == "link":
-        handle_link_command("wave link " + " ".join(words[1:]))
+        handle_link_command("winwave link " + " ".join(words[1:]))
     elif words and words[0] == "unlink":
-        handle_unlink_command("wave unlink " + " ".join(words[1:]))
+        handle_unlink_command("winwave unlink " + " ".join(words[1:]))
     elif words and words[0] == "linkquery":
-        handle_linkquery_command("wave linkquery " + " ".join(words[1:]))
+        handle_linkquery_command("winwave linkquery " + " ".join(words[1:]))
 
     print(f"{RED_BOLD}🌊 Error: Unknown argument.{RESET}")
     print("🌊 Usage: linker.py link <name>@latest | link --all | unlink <name> | unlink --all | linkquery <name>")

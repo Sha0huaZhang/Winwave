@@ -274,7 +274,7 @@ def uninstall_versions(pkg_name, versions, keep_link=False, force=False):
                      for version in versions)
     if needs_root and not platforminfo.is_admin():
         print(f"{RED_BOLD}🌊 Error: {pkg_name} is a sudo package; uninstall it as root.{RESET}")
-        print(f"{YELLOW}🌊   sudo {PREFIX}/bin/wave uninstall {pkg_name}{RESET}")
+        print(f"{YELLOW}🌊   sudo {PREFIX}/bin/winwave uninstall {pkg_name}{RESET}")
         sys.exit(1)
 
     if keep_link:
@@ -282,7 +282,7 @@ def uninstall_versions(pkg_name, versions, keep_link=False, force=False):
         if broken:
             print(f"{RED_BOLD}🌊 Error: bin/{pkg_name} points to {pkg_name}@{broken}, which is being uninstalled.{RESET}")
             print(f"{RED_BOLD}🌊 {NO_LINK_CANONICAL} would leave that link broken, so nothing was uninstalled.{RESET}")
-            print(f"{RED_BOLD}🌊 Drop {NO_LINK_CANONICAL} (the link then falls back to the next installed version), or run 'wave unlink {pkg_name}' first.{RESET}")
+            print(f"{RED_BOLD}🌊 Drop {NO_LINK_CANONICAL} (the link then falls back to the next installed version), or run 'winwave unlink {pkg_name}' first.{RESET}")
             sys.exit(1)
 
     from lock import tree_lock
@@ -312,7 +312,7 @@ def select_versions(pkg_name, versions):
         print(f"{RED_BOLD}🌊 Error: {pkg_name} has {len(versions)} installed versions "
               f"({', '.join(versions)}).{RESET}")
         print(f"{RED_BOLD}🌊 --silent cannot ask which to remove; name one: "
-              f"wave uninstall {pkg_name}@<version>{RESET}")
+              f"winwave uninstall {pkg_name}@<version>{RESET}")
         sys.exit(1)
 
     print(f"🌊 Multiple versions found for '{pkg_name}':")
@@ -377,7 +377,7 @@ def read_depender_marks(dep_path):
 def refuse_if_required(pkg_name, versions, force=False):
     """卸载前的一道闸：不许直接把还被别的软件依赖着的东西删掉。
 
-    没有它时 `wave uninstall oniguruma` 会把 wget 的依赖连目录带标记一起删掉：
+    没有它时 `winwave uninstall oniguruma` 会把 wget 的依赖连目录带标记一起删掉：
     wget 静默坏掉，而标记也随目录消失，事后再也查不出因果。
     """
     blockers = []
@@ -397,7 +397,7 @@ def refuse_if_required(pkg_name, versions, force=False):
     for version, who in blockers:
         print(f"{RED_BOLD}🌊   {pkg_name}@{version} ← {who}{RESET}")
     print(f"{RED_BOLD}🌊 Uninstall that first, or pass -F/--force to remove it anyway.{RESET}")
-    print(f"🌊   wave uninstall {blockers[0][1].split('@')[0]}")
+    print(f"🌊   winwave uninstall {blockers[0][1].split('@')[0]}")
     sys.exit(1)
 
 
@@ -432,8 +432,8 @@ def _uninstall_spec(spec, keep_link, all_versions, force=False):
 
     if not raw_versions:
         print(f"{RED_BOLD}🌊 Error: Missing version number.{RESET}")
-        print(f"{RED_BOLD}🌊 Try: wave uninstall {pkg_name}@<version>, "
-              f"or wave uninstall {pkg_name} -a to remove every version.{RESET}")
+        print(f"{RED_BOLD}🌊 Try: winwave uninstall {pkg_name}@<version>, "
+              f"or winwave uninstall {pkg_name} -a to remove every version.{RESET}")
         sys.exit(1)
 
     # `@all` 是 MacWave 4.5 起的主写法；`@*` 是它以前的名字，继续认。
@@ -470,7 +470,7 @@ def handle_uninstall(input_string):
     force = bool({"-F", "--force"} & flags)
 
     # `-C` / `-v` / `--proxy` 这些在帮助里写着「can be used with any command」，
-    # 却在这里被当成未知旗标告警 —— 于是 `wave uninstall x -sv` 在静默模式下
+    # 却在这里被当成未知旗标告警 —— 于是 `winwave uninstall x -sv` 在静默模式下
     # 也会漏出一行，而那句话本身还是错的。帮助是承诺，这里按承诺放行。
     tolerated = set(NO_LINK) | {"-a", "--all", "-F", "--force"} | GLOBAL_FLAGS
     for unknown in sorted(flags - tolerated):
@@ -487,8 +487,8 @@ def handle_uninstall(input_string):
 
     if not specs:
         print(f"{RED_BOLD}🌊 Error: Missing package name.{RESET}")
-        print(f"{RED_BOLD}🌊 Try: wave uninstall <package>, or "
-              f"wave uninstall <package>, <package>.{RESET}")
+        print(f"{RED_BOLD}🌊 Try: winwave uninstall <package>, or "
+              f"winwave uninstall <package>, <package>.{RESET}")
         sys.exit(1)
 
     # -a 与显式版本说不清谁说了算，直接拒绝，别猜。
@@ -497,7 +497,7 @@ def handle_uninstall(input_string):
         if conflicting:
             print(f"{RED_BOLD}🌊 Error: -a/--all cannot be combined with a version "
                   f"({', '.join(conflicting)}).{RESET}")
-            print(f"{RED_BOLD}🌊 Use wave uninstall <package> -a for every version, "
+            print(f"{RED_BOLD}🌊 Use winwave uninstall <package> -a for every version, "
                   f"or name the versions one by one.{RESET}")
             sys.exit(1)
 

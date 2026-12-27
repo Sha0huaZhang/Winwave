@@ -80,7 +80,7 @@ def get_project_version():
     return installed_version() or "unknown"
 
 
-# 「全局旗标」这一节的唯一来源：`wave -h` 与 man/info 手册都从它生成。
+# 「全局旗标」这一节的唯一来源：`winwave -h` 与 man/info 手册都从它生成。
 # 每条是 (写法, 说明)。写法里若带 `<值>`，上色时值那一段会用另一种颜色。
 GLOBAL_FLAGS_TITLE = "Global Flags (can be used with any command)"
 GLOBAL_FLAGS = [
@@ -123,7 +123,7 @@ GLOBAL_FLAGS = [
 ]
 
 # 高级网络旗标：`-h` / `--help` 不展开这些，改由 `--help-all` 显示。
-# 手册（man / info / `wave manual`）仍然完整列出 —— 那里才是查细节的地方。
+# 手册（man / info / `winwave manual`）仍然完整列出 —— 那里才是查细节的地方。
 # 写法必须与 GLOBAL_FLAGS 及 commands.py 里的完全一致，否则过滤会漏。
 ADVANCED_FLAGS = {
     "--http-version <string>",
@@ -142,8 +142,8 @@ ADVANCED_FLAGS = {
 }
 
 HELP_ALL_HINT = {
-    "en": "Full list, including advanced network flags: wave --help-all",
-    "zh": "完整内容（含高级网络旗标）见：wave --help-all",
+    "en": "Full list, including advanced network flags: winwave --help-all",
+    "zh": "完整内容（含高级网络旗标）见：winwave --help-all",
 }
 
 
@@ -159,11 +159,11 @@ def wants_help_all(words, short_a=True):
     return any(word in spellings for word in words)
 
 
-# 「`wave -h` 里那几节」的唯一来源：英文在这里，中文在 cli/help_zh.py，
+# 「`winwave -h` 里那几节」的唯一来源：英文在这里，中文在 cli/help_zh.py，
 # 手册（man/info）也从这两份生成。
 #
 # 每节 {"id", "title", "rows": [(kind, 写法, 说明)]}，kind 决定上什么色：
-#   command  绿色命令名 + 黄色占位符（"wave link <name>"）
+#   command  绿色命令名 + 黄色占位符（"winwave link <name>"）
 #   flag     青色旗标 + 黄色占位符（"-s, --silent"、"WINWAVE_PIP_INDEX"）
 #
 # `id` 是给中文表当锚点用的 —— 中文只提供「标题 + 每条说明」，结构照英文走，
@@ -185,7 +185,7 @@ OVERVIEW = [
             ("flag", "-h, --help", "Show help for any command"),
             ("flag", "--help-all", "Show the full help, including advanced network flags"),
             ("flag", "-V, --version", "Print version information"),
-            ("flag", "--prefix", "Print the bare install prefix (same as `wave prefix --raw`)"),
+            ("flag", "--prefix", "Print the bare install prefix (same as `winwave prefix --raw`)"),
             ("flag", "-v, --verbose", "Enable verbose output (show detailed logs)"),
         ],
     },
@@ -198,7 +198,7 @@ OVERVIEW = [
         "id": "special",
         "title": "Special Flags",
         "rows": [
-            ("command", "wave install <pkgname>@<version>", "Download certain version(s) of a package"),
+            ("command", "winwave install <pkgname>@<version>", "Download certain version(s) of a package"),
             ("flag", "--no-link",
              "Leave the unversioned link alone (install / uninstall; the old name --unlink works too)"),
             # 只列规范写法；单数的 --remove-old-version 与 --rov 仍然接受，但不再宣传
@@ -210,12 +210,12 @@ OVERVIEW = [
         "id": "links",
         "title": "Unversioned Links",
         "rows": [
-            ("command", "wave link <name>", "Link a package to its highest installed version"),
-            ("command", "wave linkquery <name>", "Show what <name> is linked to (e.g. 🌊 ffmpeg@9.0)"),
-            ("command", "wave relink [<name> ...]",
+            ("command", "winwave link <name>", "Link a package to its highest installed version"),
+            ("command", "winwave linkquery <name>", "Show what <name> is linked to (e.g. 🌊 ffmpeg@9.0)"),
+            ("command", "winwave relink [<name> ...]",
              "Link commands that appeared inside an installed tree (mostly what "
              "`pip install` writes into Shore/python3/<version>/bin/)"),
-            ("command", "wave unlink <name>", "Remove that link"),
+            ("command", "winwave unlink <name>", "Remove that link"),
         ],
     },
 ]
@@ -228,13 +228,13 @@ OVERVIEW_NOTES = {
 OVERVIEW_FOOTER = {"en": "For more details, visit: https://summerwave.org",
                    "zh": "更多说明见 https://summerwave.org"}
 
-USAGE_LINE = {"en": "wave <command> [package] [flags]",
-              "zh": "wave <命令> [软件包] [旗标]"}
+USAGE_LINE = {"en": "winwave <command> [package] [flags]",
+              "zh": "winwave <命令> [软件包] [旗标]"}
 
 TAGLINE = {"en": "A package manager for macOS software developers.",
            "zh": "macOS 开发者用的软件包管理器。"}
 
-# 子命令帮助里那两句固定文案（`wave install --help` 的抬头与结尾）。
+# 子命令帮助里那两句固定文案（`winwave install --help` 的抬头与结尾）。
 COMMAND_HELP_LABELS = {
     "en": {"usage": "usage:", "flags": "Flags", "examples": "Examples",
            "all_commands": "All commands"},
@@ -299,7 +299,7 @@ def print_custom_help(lang="en", show_all=False):
 
 
 def handle_help(input_string=""):
-    """`wave help` —— 等价于 `wave -h`；`--all` / `-a` / `-all` 展开完整内容。"""
+    """`winwave help` —— 等价于 `winwave -h`；`--all` / `-a` / `-all` 展开完整内容。"""
     words = (input_string or "").split()
     show_all = wants_help_all(words)
     if "--zh" in words:
@@ -315,7 +315,7 @@ def handle_help(input_string=""):
 
 # -------------------- 子命令帮助 --------------------
 #
-# `wave <command> -h|--help` 用这张表。只列该命令真正接受的旗标
+# `winwave <command> -h|--help` 用这张表。只列该命令真正接受的旗标
 # （依据各 handler 的旗标白名单），避免承诺做不到的事。
 
 COMMAND_HELP = {
@@ -343,7 +343,7 @@ def command_text(command, lang="en"):
 
 
 def print_command_help(command, lang="en", show_all=False):
-    """`wave <command> --help`：打印该命令自己的用法"""
+    """`winwave <command> --help`：打印该命令自己的用法"""
     entry = COMMAND_HELP.get(command)
     if entry is None:
         print_custom_help(lang, show_all=show_all)
@@ -369,14 +369,14 @@ def print_command_help(command, lang="en", show_all=False):
         _print_note(example)
 
     print()
-    print(f"{labels['all_commands']}: {GREEN}wave --help{RESET}")
+    print(f"{labels['all_commands']}: {GREEN}winwave --help{RESET}")
     if hidden:
         if lang == "en":
             print(f"Full list, including advanced network flags: "
-                  f"{GREEN}wave {command} --help-all{RESET}")
+                  f"{GREEN}winwave {command} --help-all{RESET}")
         else:
             print(f"完整内容（含高级网络旗标）见："
-                  f"{GREEN}wave {command} --help-all{RESET}")
+                  f"{GREEN}winwave {command} --help-all{RESET}")
 
 
 # -------------------- 版本与错误提示 --------------------
@@ -424,10 +424,10 @@ def version_document():
 
 
 def print_version(input_string=""):
-    """`wave version` / `wave -V`；带 --json 时输出机器可读的那一份。
+    """`winwave version` / `winwave -V`；带 --json 时输出机器可读的那一份。
 
     `--raw` 与其它命令同一条规则：输出里没有表情符号，也不带颜色 ——
-    `wave -V --raw` 与 `wave version --raw` 都是 `Summerwave <版本号>`。
+    `winwave -V --raw` 与 `winwave version --raw` 都是 `Summerwave <版本号>`。
     """
     words = (input_string or "").split()
     if "--json" in words:
@@ -474,7 +474,7 @@ def _hit_index(words, suggestion, unknown_flags):
     return None
 
 
-def _print_command_line(words, bad_index, prefix="   wave "):
+def _print_command_line(words, bad_index, prefix="   winwave "):
     """命令行原样回显，只把出错的那个词标红，下一行用 ^ 指住它。"""
     shown = " ".join(
         f"{RED}{word}{RESET}" if index == bad_index else word
@@ -496,7 +496,7 @@ def print_error_help(suggestion=None, unknown_flags=None, argv=None):
 
     **任何情况下都不输出整篇帮助。** 那五六十行会在终端里滚过一整屏，把真正
     有用的那两行（错在哪个词、该敲什么）推到看不见的地方 —— 而真想知道全部
-    命令的人，自己会去敲 `wave -h`。所以这里只留一条指向它的提示。
+    命令的人，自己会去敲 `winwave -h`。所以这里只留一条指向它的提示。
     """
     print(f"{BOLD}{RED}🌊 Error: Unknown command or argument.{RESET}")
 
@@ -512,8 +512,8 @@ def print_error_help(suggestion=None, unknown_flags=None, argv=None):
 
     if suggestion:
         fixed, wrong, right = suggestion
-        # 逐词上色而不是字符串 replace：right 落在末尾时（`wave updat` → 修正成
-        # `wave upgrade`）带空格的写法匹配不上，改法就整句都不绿了。
+        # 逐词上色而不是字符串 replace：right 落在末尾时（`winwave updat` → 修正成
+        # `winwave upgrade`）带空格的写法匹配不上，改法就整句都不绿了。
         fixed_shown = " ".join(
             f"{GREEN}{word}{RESET}" if word == right else word
             for word in fixed.split())
@@ -521,7 +521,7 @@ def print_error_help(suggestion=None, unknown_flags=None, argv=None):
         print(f"   {YELLOW}{wrong}{RESET} is not a command. "
               f"The one you want is {GREEN}{right}{RESET}.")
         print()
-        print(f"   For the full list: {GREEN}wave -h{RESET}")
+        print(f"   For the full list: {GREEN}winwave -h{RESET}")
         return
 
     # 猜不到也要说清去哪里看 —— 但不再把整篇帮助倒进终端。
@@ -529,10 +529,10 @@ def print_error_help(suggestion=None, unknown_flags=None, argv=None):
     if bad_index is None:
         print()
     if unknown_flags:
-        print("   `wave --help` lists the global flags; "
-              "`wave <command> --help` lists the rest.")
+        print("   `winwave --help` lists the global flags; "
+              "`winwave <command> --help` lists the rest.")
     else:
-        print(f"   For the full list: {GREEN}wave -h{RESET}")
+        print(f"   For the full list: {GREEN}winwave -h{RESET}")
 
 
 def main():

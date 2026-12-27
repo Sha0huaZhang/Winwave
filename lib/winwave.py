@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# wave.py
+# winwave.py
 
 import sys
 from pathlib import Path
@@ -38,7 +38,7 @@ try:
     from configpaths import load_prefix
 except ModuleNotFoundError as exc:
     # 安装树不完整（少了一个模块）。这种情况**必须给一条能照做的命令**，不能甩
-    # 一句 traceback：wave 起不来，患者手里就只剩 install.sh —— 而 2026-11-15
+    # 一句 traceback：winwave 起不来，患者手里就只剩 install.sh —— 而 2026-11-15
     # 那次正是两者同时失效，用户试了七八次都以为是自己敲错了。
     # 用 print 而不是 steplog：那些模块现在恰恰就是缺的那一批。
     import sys as _sys

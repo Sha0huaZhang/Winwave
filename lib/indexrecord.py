@@ -8,7 +8,7 @@
 # 缩进的引号串：第一项跟在 `deps:` 后面，其余各行各一个。
 #
 # 为什么单独成模块：这个解析器有两个使用者 ——
-#   * 客户端（`pkg/pkginfohelper.py`）读**单个**记录回答 `wave info`；
+#   * 客户端（`pkg/pkginfohelper.py`）读**单个**记录回答 `winwave info`；
 #   * 生成端（`scripts/build_catalog.py`）把**整棵树**投影成 `catalog.json`。
 # 两份实现必然漂：一边加了字段另一边不知道，表现是「CLI 显示对、GUI 缺字段」。
 # 放在 lib/ 而不是 pkg/ 是因为它不依赖 requests / tls / flags —— 生成端跑在

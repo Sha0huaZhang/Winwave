@@ -2,9 +2,9 @@
 
 # reinstaller.py
 
-# `wave reinstall`：把**已经装着的版本**重新下载、重新校验、重新落盘。
+# `winwave reinstall`：把**已经装着的版本**重新下载、重新校验、重新落盘。
 #
-# 为什么不直接用 `wave install`：install 要求你知道版本号，而且它不区分
+# 为什么不直接用 `winwave install`：install 要求你知道版本号，而且它不区分
 # 「本来没装」与「装过要刷新」。reinstall 的语义只有一句：
 #     同一个包、同一个版本，重来一遍。
 #
@@ -31,7 +31,7 @@ def _is_dependency(name, version):
     """这一份已装的东西是依赖还是软件包？
 
     0.1.0 起两者布局同构，唯一能区分的就是收据 Note 里的 requested：
-    用户敲 `wave install gettext` 装的是包，被 jq 带进来的是依赖。
+    用户敲 `winwave install gettext` 装的是包，被 jq 带进来的是依赖。
     没有 Note（老安装）当软件包处理 —— 那是以前唯一存在的东西。
     """
     from configpaths import dep_dir
@@ -45,7 +45,7 @@ def _resolve_targets(specs):
     """spec 列表 -> [(包名, 版本, 是否依赖)]。版本缺省取已装的最新那个。
 
     两类问题分别报错，因为下一步动作完全不同：
-      根本没装        -> 该用 wave install
+      根本没装        -> 该用 winwave install
       装了但不是这个版本 -> 该用已装的那个版本号，或先 install 那个版本
     """
     from uninstaller import find_installed_versions
@@ -80,12 +80,12 @@ def _resolve_targets(specs):
     if never_installed:
         print(f"🌊 Error: not installed, so there is nothing to reinstall: "
               f"{', '.join(never_installed)}")
-        print(f"🌊 Use wave install {never_installed[0]} to install it first.")
+        print(f"🌊 Use winwave install {never_installed[0]} to install it first.")
 
     for name, version, installed in wrong_version:
         print(f"🌊 Error: {name}@{version} is not installed "
               f"(installed: {', '.join(installed)}).")
-        print(f"🌊 Reinstall one of those: wave reinstall {name}@{installed[0]}")
+        print(f"🌊 Reinstall one of those: winwave reinstall {name}@{installed[0]}")
 
     if never_installed or wrong_version:
         sys.exit(1)
@@ -101,7 +101,7 @@ def _reinstall_dependency(name, version, passthrough):
 
     两个细节：
       * `.depped_*`（谁依赖了我）随目录一起消失，所以先记下来、装完补回去 ——
-        丢了标记，`wave uninstall` 就不知道该不该顺带清掉这个依赖；
+        丢了标记，`winwave uninstall` 就不知道该不该顺带清掉这个依赖；
       * 删目录是必要的，不删的话 ensure_dependency 会看到「已安装」直接跳过，
         而 reinstall 的全部意义就是「同一个版本、重来一遍」（产物换了字节但
         版本号没变，是最常见的那次）。
@@ -119,7 +119,7 @@ def _reinstall_dependency(name, version, passthrough):
         markers = sorted(p.name for p in target.iterdir() if p.name.startswith(".depped_"))
         shutil.rmtree(target)
 
-    config = handle_download_args("wave install placeholder " + passthrough)
+    config = handle_download_args("winwave install placeholder " + passthrough)
     ensure_dependency(f"{name}@{version}", detect_arch(), config, passthrough,
                       ("dep", name, version))
 
@@ -134,7 +134,7 @@ def _reinstall_dependency(name, version, passthrough):
 
 
 def handle_reinstall(input_string):
-    """`wave reinstall <package>[@<version>] [, ...]` 与 `wave reinstall --all`。"""
+    """`winwave reinstall <package>[@<version>] [, ...]` 与 `winwave reinstall --all`。"""
     from pkginstaller import _flag_words, _install_single, package_specs
     from latest import installed_bin_names
 
@@ -144,9 +144,9 @@ def handle_reinstall(input_string):
     if "--ver" in flag_words:
         reason = "reinstall keeps the version you already have; --ver is not accepted."
         progressjson.error(reason, hint="name the version on the package instead: "
-                                       "wave reinstall jq@1.8.2")
+                                       "winwave reinstall jq@1.8.2")
         print(f"🌊 Error: {reason}")
-        print("🌊 Name the version on the package instead: wave reinstall jq@1.8.2")
+        print("🌊 Name the version on the package instead: winwave reinstall jq@1.8.2")
         sys.exit(1)
 
     all_packages = bool({"-a", "--all"} & flag_words)
@@ -155,9 +155,9 @@ def handle_reinstall(input_string):
         # -a 与显式包名混用说不清谁说了算，直接拒绝，别猜（与 uninstall 一致）
         if package_specs(input_string):
             reason = "-a/--all reinstalls every installed package; it cannot be combined with package names."
-            progressjson.error(reason, hint="use wave reinstall --all, or name the packages without -a")
+            progressjson.error(reason, hint="use winwave reinstall --all, or name the packages without -a")
             print(f"🌊 Error: {reason}")
-            print("🌊 Use wave reinstall --all, or name the packages without -a.")
+            print("🌊 Use winwave reinstall --all, or name the packages without -a.")
             sys.exit(1)
         specs = installed_bin_names()
         if not specs:
@@ -167,9 +167,9 @@ def handle_reinstall(input_string):
         specs = package_specs(input_string)
         if not specs:
             progressjson.error("Missing package name.",
-                               hint="try wave reinstall <package>, or wave reinstall --all")
+                               hint="try winwave reinstall <package>, or winwave reinstall --all")
             print("🌊 Error: Missing package name.")
-            print("🌊 Try: wave reinstall <package>, or wave reinstall --all")
+            print("🌊 Try: winwave reinstall <package>, or winwave reinstall --all")
             sys.exit(1)
 
     targets = _resolve_targets(specs)
@@ -188,7 +188,7 @@ def handle_reinstall(input_string):
             if is_dependency:
                 _reinstall_dependency(name, version, passthrough)
             else:
-                _install_single(f"wave install {label} {passthrough}".strip(),
+                _install_single(f"winwave install {label} {passthrough}".strip(),
                                 skip_installed_prompt=True)
             done.append(label)
             progressjson.package(label, "ok")

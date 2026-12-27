@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # help_zh.py
-# 中文手册的**说明文字**（`info wave-zh` / `man wave-zh` / `wave manual --zh`）。
+# 中文手册的**说明文字**（`info winwave-zh` / `man winwave-zh` / `winwave manual --zh`）。
 #
 # 只放翻译，不放结构：命令名、旗标写法、`<占位符>`、示例命令行全是代码片段，
 # 一律从 cli/help.py 原样取用，不在这里重复一遍 —— 重复就会走散。
@@ -155,9 +155,9 @@ COMMANDS_ZH = {
                 "这个路径是写死的（macOS 是 /opt/macwave，Linux 是"
                 " /home/linuxwave/.linuxwave），没有配置文件，也搬不动。"
                 "家目录下的路径写作 ~。加 --raw 只输出原样的绝对路径；"
-                "`wave --prefix` 是 Homebrew 风格的简写，总是输出裸的绝对路径。"
-                "`--raw` 在两种写法、任意位置都认（`wave --prefix --raw` 与"
-                " `wave prefix --raw` 等价）。",
+                "`winwave --prefix` 是 Homebrew 风格的简写，总是输出裸的绝对路径。"
+                "`--raw` 在两种写法、任意位置都认（`winwave --prefix --raw` 与"
+                " `winwave prefix --raw` 等价）。",
         "flags": {
             "--raw": "输出原样的绝对路径，不带 🌊 与颜色（给脚本用）",
         },
@@ -169,7 +169,7 @@ COMMANDS_ZH = {
     },
     "mirror": {
         "desc": "显示每一类数据实际获取地址，包括仍在使用内置默认值的项。"
-                "`set` 与 `unset` 把这些设置写进用户级文件，每条 wave 命令都会读它"
+                "`set` 与 `unset` 把这些设置写进用户级文件，每条 winwave 命令都会读它"
                 "（macOS：`~/Library/Application Support/Summerwave/env.sh`，Linux："
                 "`~/.config/summerwave/env.sh`）—— 从 Finder 启动的图形界面因此也拿得到"
                 "镜像地址，不必先去改 shell 配置。真正的环境变量仍然优先于这个文件。",
@@ -187,7 +187,7 @@ COMMANDS_ZH = {
     },
     "catalog": {
         "desc": "把索引整份列出来：包名、本机能装的版本、一句话描述。"
-                "底层是一份本地快照（整个索引的一个文件），`wave info` / `search` / "
+                "底层是一份本地快照（整个索引的一个文件），`winwave info` / `search` / "
                 "`latest` 也用它，六小时后才回去问一次服务器有没有变。"
                 "`--json` 是图形界面的浏览页要的形状，`--refresh` 强制重新下一份。",
         "flags": {
@@ -200,7 +200,7 @@ COMMANDS_ZH = {
         },
     },
     "index": {
-        "desc": "查看、刷新或清空本地那几份索引快照。`wave catalog` 与 `wave info` 之所以"
+        "desc": "查看、刷新或清空本地那几份索引快照。`winwave catalog` 与 `winwave info` 之所以"
                 "快，靠的就是它。status 说它在哪、多大岁数、收了多少个包；refresh 重新"
                 "下一次；clear 删掉，下一条命令会自己取新的。",
         "flags": {
@@ -212,9 +212,9 @@ COMMANDS_ZH = {
         },
     },
     "update": {
-        "desc": "重新取一份包索引，让 `wave search` / `wave info` / `wave latest` 看到最新"
-                "版本。不装、不升级任何已装的包（那是 `wave upgrade`），也不动 wave 自己"
-                "（那是 `wave selfupdate`）。等价于 `wave index refresh` —— 单独给它一个"
+        "desc": "重新取一份包索引，让 `winwave search` / `winwave info` / `winwave latest` 看到最新"
+                "版本。不装、不升级任何已装的包（那是 `winwave upgrade`），也不动 winwave 自己"
+                "（那是 `winwave selfupdate`）。等价于 `winwave index refresh` —— 单独给它一个"
                 "词，是因为 apt / brew 的用户习惯敲 `update`。",
         "flags": {
             "--json": "给机器读的输出",
@@ -236,7 +236,7 @@ COMMANDS_ZH = {
         },
     },
     "outdated": {
-        "desc": "与 `wave latest --all` 同一次查询，但只报真的能更新的那些。不下载任何东西。"
+        "desc": "与 `winwave latest --all` 同一次查询，但只报真的能更新的那些。不下载任何东西。"
                 "`--json` 每个包一个对象，字段 name / installed / latest / status；status 取值："
                 "update-available、up-to-date、local-is-newer、not-installed、not-in-index、"
                 "no-version-list、index-unreadable。`--all` 连已最新的也列出来。",
@@ -305,8 +305,8 @@ COMMANDS_ZH = {
     },
     "selfupdate": {
         "desc": "把 Summerwave 自身更新到自更新仓库里发布的版本。`--check` 只回答"
-                "「有没有新版本」，什么都不改 —— 与 `wave update`（刷索引）和 "
-                "`wave upgrade`（升级软件包）不是一回事。",
+                "「有没有新版本」，什么都不改 —— 与 `winwave update`（刷索引）和 "
+                "`winwave upgrade`（升级软件包）不是一回事。",
         "flags": {
             "--check": "只报告有没有新版本，不下载、不改动任何东西",
             "--json": "配合 --check：机器可读（current / latest / update_available）",
@@ -348,7 +348,7 @@ COMMANDS_ZH = {
     "relink": {
         "desc": "把树里新冒出来的命令补上不带版本号的链接 —— 典型场景是 "
                 "`pip install` 把脚本写进了 Shore/python3/<版本>/bin/，"
-                "而 PATH 上只有 <根>/bin。已有的链接一律不动，所以它不会撤销 `wave unlink`。",
+                "而 PATH 上只有 <根>/bin。已有的链接一律不动，所以它不会撤销 `winwave unlink`。",
         "flags": {},
     },
     "version": {
@@ -369,7 +369,7 @@ COMMANDS_ZH = {
         },
     },
     "help": {
-        "desc": "显示与 `wave -h` 相同的简版帮助：全部命令、旗标与示例。",
+        "desc": "显示与 `winwave -h` 相同的简版帮助：全部命令、旗标与示例。",
         "flags": {
             "--zh": "输出中文版",
             "--all": "显示完整列表，含高级网络旗标（也可用 --help-all）",
@@ -378,7 +378,7 @@ COMMANDS_ZH = {
 }
 
 
-# -------------------- `wave -h --zh` 那几节 --------------------
+# -------------------- `winwave -h --zh` 那几节 --------------------
 #
 # 结构完全照 cli/help.OVERVIEW 走，这里只提供「节标题 + 每条说明」。
 # 缺条目会直接抛 KeyError（而不是悄悄漏印），test/meta/docs_test.bash 也会比对。
@@ -410,7 +410,7 @@ OVERVIEW_DESC = {
         "mirror": "显示各类数据实际从哪个地址取",
         "catalog": "列出索引里的所有包（一份本地快照，`--json` 给图形界面）",
         "index": "查看 / 刷新 / 清空本地的索引快照",
-        "update": "刷新索引（不装包、不更新 wave 自身）",
+        "update": "刷新索引（不装包、不更新 winwave 自身）",
         "latest": "显示哪些软件包有新版本",
         "outdated": "列出能更新的已装包（`--json` 给图形界面）",
         "reinstall": "重装已装的那个版本（不升级）",
@@ -418,26 +418,26 @@ OVERVIEW_DESC = {
         "shellenv": "打印把 Summerwave 加进 PATH 的 shell 代码",
         "prefix": "打印 Summerwave 的安装根目录（prefix）",
         "manual": "显示完整手册（与 man、info 里的是同一份）",
-        "help": "显示简版帮助（等同 `wave -h`）",
+        "help": "显示简版帮助（等同 `winwave -h`）",
     },
     "flags": {
         "-h, --help": "查看任意命令的帮助",
         "--help-all": "显示完整帮助，含高级网络旗标",
         "-V, --version": "打印版本信息",
-        "--prefix": "打印裸的安装前缀（等同 `wave prefix --raw`）",
+        "--prefix": "打印裸的安装前缀（等同 `winwave prefix --raw`）",
         "-v, --verbose": "详细模式",
     },
     "special": {
-        "wave install <pkgname>@<version>": "下载某个指定版本的软件包",
+        "winwave install <pkgname>@<version>": "下载某个指定版本的软件包",
         "--no-link": "不动此软件包不带版本号的软链接（旧写法 --unlink 仍然可用）",
         "-X, --remove-old-versions": "升级同时移除旧版",
         "--all, -a": "对所有已装包生效（upgrade / link / unlink / linkquery）",
     },
     "links": {
-        "wave link <name>": "把软件包链接到它已装的最高版本",
-        "wave linkquery <name>": "查看 <name> 链接到了哪个版本（例如 🌊 ffmpeg@9.0）",
-        "wave unlink <name>": "删掉那个链接",
-        "wave relink [<name> ...]": "给树里新出现的命令补上链接"
+        "winwave link <name>": "把软件包链接到它已装的最高版本",
+        "winwave linkquery <name>": "查看 <name> 链接到了哪个版本（例如 🌊 ffmpeg@9.0）",
+        "winwave unlink <name>": "删掉那个链接",
+        "winwave relink [<name> ...]": "给树里新出现的命令补上链接"
                                "（例如 pip 装的命令，它在树里新写了可执行文件）",
     },
 }

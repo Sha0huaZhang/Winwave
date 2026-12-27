@@ -66,7 +66,7 @@ def options_from(input_string):
 
     与 install 的差别只剩「拿了值怎么用」：这里把三档超时的**原始文本**原样交给
     selfupdate.sh（它才是真正发请求的一层），预算则留给本层取版本数据时用。
-    --proxy 由 wave.py 在分发前写进环境变量，子脚本的 curl 直接继承。
+    --proxy 由 winwave.py 在分发前写进环境变量，子脚本的 curl 直接继承。
 
     返回 common.Options。
     """
@@ -108,7 +108,7 @@ def fetch_text(url, budget, raws=()):
 
     LAST_ERROR = ""
     # api.github.com 未认证只有 60 次/小时，CI 的 runner 共用出口 IP 很快就被限流
-    # （表现为 `curl: (56) ... 403`，`wave selfupdate` 直接红）。有 token 就带上，
+    # （表现为 `curl: (56) ... 403`，`winwave selfupdate` 直接红）。有 token 就带上，
     # 与 pkg/pkginfohelper.py 的 github_api_headers 同一套规则：只给 api.github.com。
     token = ""
     if "api.github.com" in url:
@@ -294,7 +294,7 @@ def _download_asset(asset, tag, destination):
     asset 是 `_asset_ids` 给出的那一项：GitHub 模式下是 asset id，镜像模式下是
     文件名本身（见 is_github_release_api 的说明）。
 
-    先写 .part 再 rename：中途断网不能留下半个 install.sh —— 下一次 `wave selfupdate`
+    先写 .part 再 rename：中途断网不能留下半个 install.sh —— 下一次 `winwave selfupdate`
     会把它当成完好的脚本执行。
     """
     if is_github_release_api():
@@ -517,7 +517,7 @@ def version_data(text):
 #   * 全新安装时 install.sh 会问一次「Have you read and agreed …?」——
 #     用户按下 y、程序继续，这本身就是同意。再把它写进磁盘读回来，只是给自己
 #     制造一个「记录过期了要不要再问」的问题。
-#   * 升级时用户执行 `wave selfupdate`，这本身就是选择继续使用新版本。
+#   * 升级时用户执行 `winwave selfupdate`，这本身就是选择继续使用新版本。
 #
 # 所以这里只留协议地址，用来在升级前说一句「协议在这儿」——
 # 没有闸门、没有 AGREEMENT.json、没有「已同意过」这种状态。
@@ -554,7 +554,7 @@ def report_check(input_string, current, current_build, latest, latest_build,
     不是错误，用 update_available 分支比用退出码稳。
 
     为什么值得单独存在：`--check` 以前不在白名单里却被静默忽略，于是
-    `wave selfupdate --check` 会**真的开始更新**。一个用来「先看看」的旗标不能
+    `winwave selfupdate --check` 会**真的开始更新**。一个用来「先看看」的旗标不能
     反过来改系统。
     """
     as_json = "--json" in (input_string or "").split()
@@ -585,8 +585,8 @@ def report_check(input_string, current, current_build, latest, latest_build,
         return
     print(f"{YELLOW}🌊 A newer Summerwave is available: {current or '(unknown)'} → {latest}"
           + (f" (build {latest_build})" if latest_build else "") + f"{RESET}")
-    print("🌊 Run `wave selfupdate` to install it.")
-    print(f"🌊 What changed: {GREEN}wave changelog{RESET}")
+    print("🌊 Run `winwave selfupdate` to install it.")
+    print(f"🌊 What changed: {GREEN}winwave changelog{RESET}")
 
 
 def report_dry_run(current, latest, data, options, overall_timeout,
@@ -625,7 +625,7 @@ def report_dry_run(current, latest, data, options, overall_timeout,
     line("timeouts", f"connect {budget.connect:g}s, content {budget.content:g}s, "
                      f"total {budget.total:g}s" + (f" (from {raws})" if raws else " (defaults)"))
     line("script", f"the release install.sh for this version, overall timeout {overall_timeout}s")
-    line("notes", "wave changelog")
+    line("notes", "winwave changelog")
 
     print(f"{GREEN}🌊 Nothing was downloaded and nothing was changed.{RESET}")
 
@@ -672,7 +672,7 @@ def _handle_selfupdate_locked(input_string=""):
     # 与 TLS 版本这些 curl 选项暂时没有接进来。明确拒绝，而不是收下再静默忽略。
     if options.uses_curl():
         print(f"{RED_BOLD}🌊 Error: --http-version / --proto* / --tls-* "
-              f"are not supported by wave selfupdate yet.{RESET}")
+              f"are not supported by winwave selfupdate yet.{RESET}")
         print(f"{RED_BOLD}🌊 They apply to package downloads (install / upgrade / reinstall).{RESET}")
         sys.exit(1)
 
@@ -831,7 +831,7 @@ def _handle_selfupdate_locked(input_string=""):
     print(f"{GREEN}🌊 Summerwave has been updated to {final}"
           f"{f' (build {final_build})' if final_build else ''}!{RESET}")
 
-    # wave.py 会被覆盖，但当前进程已经加载完了，直接退出即可
+    # winwave.py 会被覆盖，但当前进程已经加载完了，直接退出即可
     sys.exit(0)
 
 

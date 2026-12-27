@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # latest.py
-# `wave latest` —— 看某个（或所有）软件包有没有更新。只报告，不下载任何东西。
+# `winwave latest` —— 看某个（或所有）软件包有没有更新。只报告，不下载任何东西。
 
 import concurrent.futures as futures
 import os
@@ -129,7 +129,7 @@ def fetch_versions(package_name, arch, timeout):
         return [], f"HTTP {response.status_code}", None
 
     # 只收**本机这个平台**的记录。以前这里把 `name.split("@")[1]` 原样当版本号，
-    # 于是 `_7zz@26.06.linux-amd64` 的标签也进了版本列，`wave latest` 在 macOS 上
+    # 于是 `_7zz@26.06.linux-amd64` 的标签也进了版本列，`winwave latest` 在 macOS 上
     # 报出「26.06 → 26.06.linux-amd64 可更新」这种假更新（2026-12-03 实测）。
     # arch 参数一直是收着的、没人用 —— 现在用上了（传进来的就是 arm64 / amd64）。
     tag = platforminfo.bottle_tag(arch)
@@ -183,7 +183,7 @@ def installed_bin_names(only_requested=True):
 
     only_requested（默认）只返回**用户显式装过**的，跳过被带进来的依赖。
     0.1.0 起包与依赖在布局上同构（`Shore/<名>/<版本>/`），两者的区别只剩
-    收据 Note 里的 `requested` 字段。不过滤的后果是：`wave upgrade --all`
+    收据 Note 里的 `requested` 字段。不过滤的后果是：`winwave upgrade --all`
     会把 gettext / libcxx / zlib 当成软件包去升级，而它们根本不在包索引里 ——
     表现是一串「no package named 'icu'」，用户以为索引坏了。
 
@@ -340,21 +340,21 @@ def summarize(rows):
         return 0
 
     print(f"\n{YELLOW}🌊 {len(outdated)} of {total} package(s) have an update. "
-          f"Run: wave upgrade <name>{RESET}")
+          f"Run: winwave upgrade <name>{RESET}")
     return len(outdated)
 
 
 # -------------------- 参数 --------------------
 
 ACCEPTED_HELP = [
-    f"{GREEN}wave latest <name>{RESET}     show the current and the newest version of one package",
-    f"{GREEN}wave latest --all{RESET}      the same for every installed package",
+    f"{GREEN}winwave latest <name>{RESET}     show the current and the newest version of one package",
+    f"{GREEN}winwave latest --all{RESET}      the same for every installed package",
     "optional: --max-time=<时长>   -v/--verbose",
 ]
 
 
 def reject_flag(flag):
-    steplog.fail(f"illegal option {flag} for `wave latest`",
+    steplog.fail(f"illegal option {flag} for `winwave latest`",
                  hint=ACCEPTED_HELP,
                  usage=True)
 
@@ -457,12 +457,12 @@ def handle_latest(input_string):
     arch = detect_arch()
 
     if everything and names:
-        steplog.fail("wave latest takes either a package name or --all, not both",
-                     hint=["wave latest <name>", "wave latest --all"])
+        steplog.fail("winwave latest takes either a package name or --all, not both",
+                     hint=["winwave latest <name>", "winwave latest --all"])
 
     if not everything and not names:
         steplog.fail("Missing package name.",
-                     hint=["wave latest <name>", "wave latest --all"])
+                     hint=["winwave latest <name>", "winwave latest --all"])
 
     if everything:
         # 名称清单一次就够：既用来把 bin_name 对到包名，也用来解释查不到的那些
@@ -478,9 +478,9 @@ def handle_latest(input_string):
     else:
         raw = names[0]
         if "@" in raw:
-            steplog.fail(f"wave latest reports the newest version; drop the '@{raw.partition('@')[2]}'",
-                         hint=[f"wave latest {raw.partition('@')[0]}",
-                               f"wave info {raw}"])
+            steplog.fail(f"winwave latest reports the newest version; drop the '@{raw.partition('@')[2]}'",
+                         hint=[f"winwave latest {raw.partition('@')[0]}",
+                               f"winwave info {raw}"])
         package_name = require_safe_token(raw, "package name")
         package_name = catalog.resolve_alias(package_name, timeout)
         targets = [package_name]
@@ -512,16 +512,16 @@ def handle_latest(input_string):
 
 
 def handle_outdated(input_string):
-    """`wave outdated`：只报「有新版」的已装包。
+    """`winwave outdated`：只报「有新版」的已装包。
 
-    与 `wave latest --all` 同一个查询，区别只有两点：默认把 up-to-date 的滤掉，
+    与 `winwave latest --all` 同一个查询，区别只有两点：默认把 up-to-date 的滤掉，
     以及空结果不是沉默而是明确一句（GUI 要能确定「确实都最新」）。
     `--all` 保留全部行（想连「已最新」一起看时用）。
     """
     everything, names, verbose, as_json = split_arguments(input_string)
     if names:
-        steplog.fail("wave outdated takes no package name",
-                     hint=["wave outdated", "wave outdated --json", "wave latest <name>"])
+        steplog.fail("winwave outdated takes no package name",
+                     hint=["winwave outdated", "winwave outdated --json", "winwave latest <name>"])
     steplog.set_verbose(verbose)
     timeout = resolve_timeout(input_string)
 
@@ -569,8 +569,8 @@ def report_failure(row, arch, timeout, advice=None):
             close = closest_name(name, index_names)
             hint = []
             if close:
-                hint.append(f"did you mean `{close}`?  try: wave latest {close}")
-            hint.append("search the index by part of the name: wave search <词>")
+                hint.append(f"did you mean `{close}`?  try: winwave latest {close}")
+            hint.append("search the index by part of the name: winwave search <词>")
             steplog.fail(f"{name} is not in the index", hint=hint,
                  code=errorcode.NOT_FOUND)
         # 名字在清单里，却读不到它的版本清单 —— 问题在清单本身，不在拼写
@@ -590,7 +590,7 @@ def report_failure(row, arch, timeout, advice=None):
 
 def main():
     try:
-        handle_latest("wave latest " + " ".join(sys.argv[1:]))
+        handle_latest("winwave latest " + " ".join(sys.argv[1:]))
     except KeyboardInterrupt:
         print()
         sys.exit(130)

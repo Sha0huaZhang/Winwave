@@ -2,7 +2,7 @@
 #
 # 「内置运行时」= 装进 <安装根>/libexec/ 的**我们自己的**可执行文件，不是软件包：
 #   curl     普通下载之外需要 HTTP/2、协议白名单、TLS 版本时用它
-#   openssl  安装器算 sha256、`wave selfupdate` 验安装器签名时用它
+#   openssl  安装器算 sha256、`winwave selfupdate` 验安装器签名时用它
 #
 # 为什么要一份表：这些值同时被三处使用 ——
 #   lib/install.sh        硬编码进安装器（它要在没有 Python 的机器上跑）

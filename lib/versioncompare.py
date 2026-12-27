@@ -246,7 +246,7 @@ def compare(left, right):
 def is_prerelease(value):
     """是不是预发布版（`4.4.0-beta2`、`4.4.0rc1`、`4.4.0.dev1` …）。
 
-    beta 与正式版走**不同的分支**，所以 `wave selfupdate` 不能碰 beta —— 它按
+    beta 与正式版走**不同的分支**，所以 `winwave selfupdate` 不能碰 beta —— 它按
     latest.toml 里的 branch 取文件，那是一条正式版分支，把它的增量盖在一棵 beta
     树上就成了两条线混在一起（2026-11-15 那次事故的成因）。判定放在这里，
     与版本比较同一处，shell 侧那份见 lib/selfupdate.sh 的 is_prerelease()。
@@ -317,7 +317,7 @@ def newer_release(probe_version, probe_build, current_version, current_build):
     本机 `var/config.sh` 里存的是合成过的 `<版本>@<时刻>`。不归一就会出现
     2026-12-03 那次：本机 `0.1.1@2026-11-29T0500Z`（epoch 99），探针 `0.1.3`
     （epoch 0）—— 发布标志永远大于普通版本号这条规则把结论翻成了
-    「已是最新」，于是 `wave selfupdate` 永远升不动。
+    「已是最新」，于是 `winwave selfupdate` 永远升不动。
 
     版本相同时再看构建号 —— 秒级已经足够区分，构建号只是给「同一秒真的发了两版」兜底。
     """

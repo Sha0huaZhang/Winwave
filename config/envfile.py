@@ -16,7 +16,7 @@
 # 解析（只认 `KEY='value'` / `KEY="value"` / `KEY=value`，不执行文件）。
 #
 # 优先级：**真正的环境变量 > 这个文件 > 内置默认值**。apply() 只补空缺，不覆盖 ——
-# 一次 `WINWAVE_API_DOMAIN=… wave install jq` 仍然按那一行的值走。
+# 一次 `WINWAVE_API_DOMAIN=… winwave install jq` 仍然按那一行的值走。
 #
 # 权限 0600：里面可能有带用户名密码的镜像地址，别的用户不该读到。
 
@@ -79,9 +79,9 @@ def read():
 
 
 def _render(values):
-    lines = ["# Summerwave settings, read by every wave command.",
+    lines = ["# Summerwave settings, read by every winwave command.",
              "# Real environment variables win over the values here.",
-             "# Edit with `wave mirror set <name> <value>` if you want them validated."]
+             "# Edit with `winwave mirror set <name> <value>` if you want them validated."]
     for key in sorted(values):
         # 单引号：值里出现空格、$ 或反斜杠时不会被 shell 解释
         escaped = str(values[key]).replace("'", "'\\''")
@@ -128,7 +128,7 @@ def unset_value(key):
 def apply(environ=None):
     """把文件里的值补进环境变量（已有的不动）。返回真正补上的键列表。
 
-    在 lib/wave.py 分发之前调用一次：之后的每个模块（含 bash 子脚本、curl）都从
+    在 lib/winwave.py 分发之前调用一次：之后的每个模块（含 bash 子脚本、curl）都从
     环境变量读地址，一处生效，全部覆盖 —— 与 `--proxy` 的做法相同。
     """
     environ = os.environ if environ is None else environ
@@ -142,5 +142,5 @@ def apply(environ=None):
 
 
 if __name__ == "__main__":
-    print(f"🌊 This module is used by wave; the file is {path()}", file=sys.stderr)
+    print(f"🌊 This module is used by winwave; the file is {path()}", file=sys.stderr)
     sys.exit(0)

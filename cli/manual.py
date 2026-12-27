@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 
 # manual.py
-# `wave manual [<command>] [--zh|--en] [--color]` —— 在终端里看完整手册。
+# `winwave manual [<command>] [--zh|--en] [--color]` —— 在终端里看完整手册。
 #
-# 输出语言与 `wave -h` 同一套规则：--zh / --en 强制，否则按 locale / 系统首选
+# 输出语言与 `winwave -h` 同一套规则：--zh / --en 强制，否则按 locale / 系统首选
 # 语言探测（config/uilang.py 的 detect_lang）。
 #
 # 内容与 man/、info/ 下的是同一份：都由 cli/help.py + cli/help_zh.py 生成。
@@ -11,7 +11,7 @@
 # shellenv 把 MANPATH 带上 —— 两个前提都满足的人不多，于是手册等于没装。
 # 这条命令不依赖任何外部二进制。
 #
-# 输出默认是**纯文本**：`wave manual > notes.txt` 得到的就是能读的文件。
+# 输出默认是**纯文本**：`winwave manual > notes.txt` 得到的就是能读的文件。
 # 只有显式给 `--color` 才上色 —— 与 `-s` 下的机器可读输出不许带 🌊 同一条原则：
 # 装饰只在人看得见的时候才出现，而且要人自己要求。
 
@@ -20,7 +20,7 @@ import sys
 from configpaths import load_prefix
 
 
-# 与 `wave -h` 同一套配色：标题紫、旗标青、占位符黄、命令绿。
+# 与 `winwave -h` 同一套配色：标题紫、旗标青、占位符黄、命令绿。
 PURPLE = '\033[35m'
 CYAN = '\033[36m'
 GREEN = '\033[32m'
@@ -109,7 +109,7 @@ def _one_command(command, lang, color):
 def parse_args(words):
     """返回 (命令或 None, 语言或 None, 是否上色)。旗标写在命令前后都认。
 
-    语言为 None 表示要按 locale 探测，与 `wave -h` / `wave help` 一致。
+    语言为 None 表示要按 locale 探测，与 `winwave -h` / `winwave help` 一致。
     与其它命令不同，这里不校验「未知旗标」：手册命令本身无害，多一个没被认出的
     词就当成命令名去查，查不到再给一句明确的提示 —— 比一句「illegal option」有用。
     """
@@ -135,7 +135,7 @@ def handle_manual(input_string):
         body = _one_command(command, lang, color)
         if body is None:
             print(f"🌊 Error: no manual section for {command!r}.", file=sys.stderr)
-            print("🌊 Next      wave manual            lists every section", file=sys.stderr)
+            print("🌊 Next      winwave manual            lists every section", file=sys.stderr)
             return 1
     else:
         body = _overview(lang, color)
@@ -177,6 +177,6 @@ def _page(text):
 def show_hint():
     """安装完成后的「怎么查手册」那两行 —— 由 install.sh 之类调用。"""
     prefix = load_prefix()
-    print(f"  {prefix / 'man' / 'man1'}   man wave   (needs MANPATH from: "
-          f"eval \"$({prefix / 'lib' / 'wave'} shellenv)\")")
-    print(f"  {prefix / 'info'}   info wave   (needs texinfo), or: wave manual")
+    print(f"  {prefix / 'man' / 'man1'}   man winwave   (needs MANPATH from: "
+          f"eval \"$({prefix / 'lib' / 'winwave'} shellenv)\")")
+    print(f"  {prefix / 'info'}   info winwave   (needs texinfo), or: winwave manual")

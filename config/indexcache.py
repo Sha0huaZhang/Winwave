@@ -29,7 +29,7 @@ TMP_SUFFIX = ".tmp"
 # 改了字段含义，拿旧代码去解释它比没有快照更危险。
 SCHEMA = 1
 
-# 六小时。索引一天最多变两三次，过期太久会让 `wave latest` 对着昨天的快照说
+# 六小时。索引一天最多变两三次，过期太久会让 `winwave latest` 对着昨天的快照说
 # 「已最新」；而有 304 兜底（见 lib/catalog.py），过期只是多一次几百字节的往返。
 DEFAULT_MAX_AGE = 6 * 60 * 60
 
@@ -204,7 +204,7 @@ def store_aliases(text, prefix=None):
 
 
 def discard(prefix=None):
-    # 删除整份快照（`wave index clear`）。返回删掉的路径数，0 表示本来就没有。
+    # 删除整份快照（`winwave index clear`）。返回删掉的路径数，0 表示本来就没有。
     removed = 0
     for path in (catalog_path(prefix), etag_path(prefix), sha_path(prefix),
                  aliases_path(prefix)):
@@ -247,8 +247,8 @@ def meta(name, document=None, prefix=None):
 
 def versions(name, arch, document=None, prefix=None):
     # 本机能装的版本 → 该版本记录的字段，只含**本平台**那一条。
-    # 与 `wave info` 显示的是同一份：索引里同一版本有四种平台标签，不过滤就会
-    # 把 1.8.2 显示四遍（这就是 `wave latest` 那个假更新 bug 的形状）。
+    # 与 `winwave info` 显示的是同一份：索引里同一版本有四种平台标签，不过滤就会
+    # 把 1.8.2 显示四遍（这就是 `winwave latest` 那个假更新 bug 的形状）。
     entry = find(name, document, prefix)
     if not entry:
         return {}

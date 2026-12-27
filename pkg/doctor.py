@@ -2,20 +2,20 @@
 
 # doctor.py
 
-# `wave doctor` —— 只读体检：把安装树里「已经坏了、但平时没人会发现」的地方找出来。
+# `winwave doctor` —— 只读体检：把安装树里「已经坏了、但平时没人会发现」的地方找出来。
 #
 # 为什么需要：真出问题时用户看到的是下游症状 —— `jq: command not found`、
-# `dyld: Library not loaded`、`wave uninstall x` 说「没装」。原因可能是一周前一次
+# `dyld: Library not loaded`、`winwave uninstall x` 说「没装」。原因可能是一周前一次
 # 被打断的安装，而那时没有任何东西提醒过。这里把这几种状态集中检查一遍。
 #
 # 设计上的三条：
 #
-#   1. **只读**。不修、不删、不改字节。每条发现后面给出该跑哪条 `wave` 命令 ——
+#   1. **只读**。不修、不删、不改字节。每条发现后面给出该跑哪条 `winwave` 命令 ——
 #      与 `brew doctor` 学到的最有用的一点：发现的价值在于「下一步做什么」。
 #   2. **退出码 = 发现的问题数**，0 表示全绿。可以进脚本、进 CI。
 #   3. **拿不准就说拿不准**。唯一需要外部工具的判断记成 note，不当成坏包。
 #
-# 位置无关性（MacWave 4.x 的 `wave transfer` / `transfer.sh --check`）不再检查：0.1.0 起
+# 位置无关性（MacWave 4.x 的 `winwave transfer` / `transfer.sh --check`）不再检查：0.1.0 起
 # 重定位只在打包时做（scripts/relocate_rpath.py），运行时没有可查的偏差来源。
 
 import os
@@ -113,17 +113,17 @@ def check_prefix():
     if not os.access(str(PREFIX), os.W_OK):
         findings.append(Finding("prefix", f"install root {PREFIX} is not writable",
                                 "fix the permissions of that directory, or run "
-                                "'sudo <prefix>/lib/wave doctor'"))
+                                "'sudo <prefix>/lib/winwave doctor'"))
     return findings
 
 
 def check_tree():
-    """六个组件目录齐不齐 —— 缺一个就是半装状态，wave 会 ImportError。"""
+    """六个组件目录齐不齐 —— 缺一个就是半装状态，winwave 会 ImportError。"""
     missing = [name for name in COMPONENTS if not (PREFIX / name).is_dir()]
     if not missing:
         return []
     return [Finding("tree", f"component(s) missing from the install tree: {', '.join(missing)}",
-                    "run 'wave selfupdate' to repair the install tree")]
+                    "run 'winwave selfupdate' to repair the install tree")]
 
 
 def check_installed():
@@ -142,7 +142,7 @@ def check_installed():
         if target.exists():
             continue
         findings.append(Finding("installed", f"{name}@{version} has no {target.name}",
-                                f"wave reinstall {name}@{version}"))
+                                f"winwave reinstall {name}@{version}"))
     for name, version in _installed_dirs():
         if version.endswith(".bak"):
             findings.append(Finding("installed", f"leftover backup directory Shore/{name}/{version}",
@@ -156,7 +156,7 @@ def check_installed():
         findings.append(Finding("installed",
                                 f"empty package directory Shore/{name} left behind "
                                 "by an interrupted install",
-                                f"rm -rf '{package}' once no wave process is running"))
+                                f"rm -rf '{package}' once no winwave process is running"))
     return findings
 
 
@@ -167,13 +167,13 @@ def _under_base(path):
 
 
 def check_unwaved():
-    """装在树里、却不是 wave 放进去的东西 —— 仿 `brew doctor` 的 unbrewed。
+    """装在树里、却不是 winwave 放进去的东西 —— 仿 `brew doctor` 的 unbrewed。
 
-    wave 放东西只有两种样子：bin/、sbin/ 里一条指向树内的软链接（Shore/<名>/<版本>/…
-    或 lib/wave 这种）；以及 Shore/<名>/<版本>/ 里的一份 Note 收据 —— 装包必定留。
+    winwave 放东西只有两种样子：bin/、sbin/ 里一条指向树内的软链接（Shore/<名>/<版本>/…
+    或 lib/winwave 这种）；以及 Shore/<名>/<版本>/ 里的一份 Note 收据 —— 装包必定留。
     对不上的就是外来物：用户手搬进来的可执行文件、指向树外的链接、手工解压的包目录。
 
-    只提醒（note）：用户自己放的东西未必是错的，只是 wave 不认识它。
+    只提醒（note）：用户自己放的东西未必是错的，只是 winwave 不认识它。
     """
     findings = []
     foreign = []
@@ -194,7 +194,7 @@ def check_unwaved():
     if foreign:
         noun = "entry" if len(foreign) == 1 else "entries"
         findings.append(Finding("unwaved",
-                                f"{len(foreign)} bin/sbin {noun} not created by wave: "
+                                f"{len(foreign)} bin/sbin {noun} not created by winwave: "
                                 f"{_preview(foreign)}",
                                 "rm them if you did not put them there",
                                 severity="note"))
@@ -213,8 +213,8 @@ def check_unwaved():
         noun = "directory" if len(stray) == 1 else "directories"
         findings.append(Finding("unwaved",
                                 f"{len(stray)} Shore/ package {noun} without a receipt "
-                                f"(Note), not installed by wave: {_preview(stray)}",
-                                "rm -rf them if wave did not install them",
+                                f"(Note), not installed by winwave: {_preview(stray)}",
+                                "rm -rf them if winwave did not install them",
                                 severity="note"))
     return findings
 
@@ -246,7 +246,7 @@ def check_missed():
         findings.append(Finding("missed",
                                 f"{name}@{version} records {len(gone)} {noun} gone from "
                                 f"bin/: {_preview(gone)}",
-                                f"wave reinstall {name}@{version}",
+                                f"winwave reinstall {name}@{version}",
                                 severity="note"))
     return findings
 
@@ -255,7 +255,7 @@ def _link_owner(path):
     """这条链接指向的 (包名, 版本)；不属于任何包时返回 None。
 
     整树包的附属命令（macho_dump、git-upload-pack…）链接名不是包名，
-    只拿链接名去问 `wave link` 会得到「不是已装的包」—— 必须从目标路径认领。
+    只拿链接名去问 `winwave link` 会得到「不是已装的包」—— 必须从目标路径认领。
     """
     from linker import _owner_from_target
     return _owner_from_target(os.readlink(str(path)))
@@ -269,7 +269,7 @@ def _link_fix(owner):
     installed = package.is_dir() and any(child.is_dir() for child in package.iterdir())
     # 包还在：重新 link 最高版本（顺手摘掉新版不再提供的旧命令链接）。
     # 包已经没了：链接只能删掉，unlink 会按归属一次清干净。
-    return f"wave link {name}" if installed else f"wave unlink {name}"
+    return f"winwave link {name}" if installed else f"winwave unlink {name}"
 
 
 def check_links():
@@ -278,7 +278,7 @@ def check_links():
     if not BIN_DIR.is_dir():
         if _installed_dirs():
             findings.append(Finding("links", "the bin/ directory is missing",
-                                    "wave link --all"))
+                                    "winwave link --all"))
         return findings
 
     linked = {}
@@ -308,7 +308,7 @@ def check_links():
         if name in linked:
             continue
         findings.append(Finding("links", f"{name} is installed but has no unversioned link",
-                                f"wave link {name}"))
+                                f"winwave link {name}"))
     return findings
 
 
@@ -327,7 +327,7 @@ def check_dependencies():
             continue
         findings.append(Finding("dependencies",
                                 f"Shore/{owner}/{entry} is not referenced by anything",
-                                f"wave uninstall {owner} (then it is removed with the "
+                                f"winwave uninstall {owner} (then it is removed with the "
                                 f"package that pulled it in)"))
     return findings
 
@@ -336,8 +336,8 @@ def check_arch():
     """Shore/ 里的东西是不是本机架构的产物。
 
     唯一会大面积触发的情形：**把 Mac 从 Intel 搬到 Apple Silicon（或反过来）之后，
-    整棵 /opt/macwave 被一起搬了过来**。路径与架构无关，所以 `wave` 还在原地、
-    `wave list` 也照常列出来 —— 但包全是 amd64 的，在 arm64 上要么靠 Rosetta 跑，
+    整棵 /opt/macwave 被一起搬了过来**。路径与架构无关，所以 `winwave` 还在原地、
+    `winwave list` 也照常列出来 —— 但包全是 amd64 的，在 arm64 上要么靠 Rosetta 跑，
     要么直接 `Bad CPU type in executable`。症状离原因很远，所以在这里点出来。
 
     收据（Note）里记着装的时候的架构（pkg/receipt.py 的 write_note），比看 Mach-O
@@ -366,7 +366,7 @@ def check_arch():
     return [Finding("arch",
                     f"{len(stale)} package(s) were installed for a different CPU "
                     f"({preview}); this machine is {host}",
-                    "wave reinstall -a",
+                    "winwave reinstall -a",
                     )]
 
 
@@ -392,7 +392,7 @@ def check_downloads():
         findings.append(Finding("downloads",
                                 f"{len(extracts)} leftover extraction {noun} in "
                                 f"downloads/tmp: {_preview(extracts)}",
-                                "rm -rf them once no wave process is running",
+                                "rm -rf them once no winwave process is running",
                                 severity="note"))
 
     # 下载完成、但没有任何收据还引用它的归档：装到一半或装完又卸了。
@@ -406,7 +406,7 @@ def check_downloads():
         findings.append(Finding("downloads",
                                 f"{len(archives)} downloaded archive(s) in downloads/tmp "
                                 f"that no installed package uses: {_preview(archives)}",
-                                "rm them once no wave process is running",
+                                "rm them once no winwave process is running",
                                 severity="note"))
     return findings
 
@@ -414,7 +414,7 @@ def check_downloads():
 def check_runtime():
     """libexec/ 里的内置运行时还在不在。
 
-    openssl 是**问题**：没有它，`wave selfupdate` 得靠 PATH 上某一份来验签，
+    openssl 是**问题**：没有它，`winwave selfupdate` 得靠 PATH 上某一份来验签，
     而精简 Linux 容器里可能一份都没有 —— 那时更新会在验签这一步失败。
     curl 只是提醒：普通下载走 requests，只有显式要 HTTP/2 / 协议白名单时才需要它。
     """
@@ -423,14 +423,14 @@ def check_runtime():
     if not (openssl.is_file() and os.access(str(openssl), os.X_OK)):
         findings.append(Finding(
             "runtime", f"bundled openssl is missing ({openssl})",
-            "run 'wave selfupdate' to restore it; without it the installer and "
+            "run 'winwave selfupdate' to restore it; without it the installer and "
             "self-update have to find an openssl on PATH"))
     curl = PREFIX / "libexec" / platforminfo.exe_name("curl")
     if not (curl.is_file() and os.access(str(curl), os.X_OK)):
         findings.append(Finding(
             "runtime", f"bundled curl is missing ({curl})",
             "--http-version / --proto* / --tls-* will not work until "
-            "'wave selfupdate' restores it", severity="note"))
+            "'winwave selfupdate' restores it", severity="note"))
     return findings
 
 
@@ -440,7 +440,7 @@ CHECKS = (
     ("installed", check_installed, "every package directory has a version with its executable"),
     ("missed", check_missed, "commands a receipt records are still linked"),
     ("links", check_links, "unversioned links exist and point at something"),
-    ("unwaved", check_unwaved, "nothing in the tree was put there by anything but wave"),
+    ("unwaved", check_unwaved, "nothing in the tree was put there by anything but winwave"),
     ("dependencies", check_dependencies, "no dependency tree is orphaned"),
     ("arch", check_arch, "installed packages match this machine's CPU"),
     ("downloads", check_downloads, "downloads/tmp has no abandoned partials, extracts or archives"),
@@ -496,7 +496,7 @@ def handle_doctor(input_string=""):
     for word in words:
         if word.startswith("-") and word not in ("--raw", "--list-checks"):
             print(f"{RED_BOLD}🌊 Error: unknown flag '{word}'.{RESET}")
-            print(f"{RED_BOLD}🌊 Try: wave doctor [--raw] [--list-checks]{RESET}")
+            print(f"{RED_BOLD}🌊 Try: winwave doctor [--raw] [--list-checks]{RESET}")
             sys.exit(1)
 
     if not raw:

@@ -186,9 +186,9 @@ UPGRADE_ONLY_FLAGS = {
 # 值是一组可以照着敲的命令：同一个旗标可能属于好几条命令（-a 同时属于
 # upgrade 与 link 系），只说其中一个会把人引到错误的那条上。
 OTHER_COMMAND_FLAGS = {
-    "-a": ("wave upgrade --all", "wave link --all"),
-    "--all": ("wave upgrade --all", "wave link --all"),
-    "--dry-run": ("wave selfupdate --dry-run",),
+    "-a": ("winwave upgrade --all", "winwave link --all"),
+    "--all": ("winwave upgrade --all", "winwave link --all"),
+    "--dry-run": ("winwave selfupdate --dry-run",),
 }
 
 def _parse_dotted_version(text):
@@ -282,7 +282,7 @@ def confirm_reinstall(pkg_name, bin_name, pkg_version, version_explicit):
 
     `-y / --yes` 直接同意，`--no` 直接拒绝。拿不到答复时（`-s`、`--json-progress`、
     或 stdin 读不到 —— 管道 / CI / `< /dev/null`）**保持旧行为，照常重装**：重装不是
-    破坏性操作，而且从前的 `wave install` 一直就是这么做的，不能因为多了一句询问就
+    破坏性操作，而且从前的 `winwave install` 一直就是这么做的，不能因为多了一句询问就
     让原本幂等的脚本失效。
     """
     from uninstaller import find_installed_versions
@@ -449,10 +449,10 @@ def _corrected_command(text, flag, replacement):
 def parse_flags(input_string, command="install", shown=None):
     """校验旗标白名单。
 
-    command: 报错时说的命令名。upgrade 复用这个函数，报错必须说 `wave upgrade`，
+    command: 报错时说的命令名。upgrade 复用这个函数，报错必须说 `winwave upgrade`，
              不能让用户以为自己在用 install。
     shown:   报错里「you ran:」要回显的命令行。upgrade 传的是用户真实输入 ——
-             它内部会构造一条 `wave install placeholder …` 的探针去复用白名单，
+             它内部会构造一条 `winwave install placeholder …` 的探针去复用白名单，
              那条探针只该用于解析，不该出现在给用户看的文案里。
     """
     # 词法交给 flags.tokens：单独的 "-" 表示参数结束、`--name=value` 归一化成
@@ -479,22 +479,22 @@ def parse_flags(input_string, command="install", shown=None):
         if flag in UPGRADE_ONLY_FLAGS:
             package = first_package_token(input_string) or "<package>"
             steplog.fail(
-                f"illegal option {flag} for `wave {command}`: "
-                f"it only applies to `wave upgrade`",
+                f"illegal option {flag} for `winwave {command}`: "
+                f"it only applies to `winwave upgrade`",
                 extra=_flag_pointer((shown or input_string).strip(), flag),
                 hint=[f"`{flag}` removes the older versions *after* upgrading to the latest one,",
                       "so it needs a command that installs and prunes in one go.",
                       "Did you mean:",
-                      f"  {GREEN}wave upgrade {package} {flag}{RESET}"],
+                      f"  {GREEN}winwave upgrade {package} {flag}{RESET}"],
                 usage=True)
         if flag in OTHER_COMMAND_FLAGS:
             commands = OTHER_COMMAND_FLAGS[flag]
             steplog.fail(
-                f"illegal option {flag} for `wave {command}`: "
+                f"illegal option {flag} for `winwave {command}`: "
                 f"it belongs to {', '.join(f'`{item}`' for item in commands)}",
                 extra=_flag_pointer((shown or input_string).strip(), flag),
                 hint=["Did you mean:"] + [f"  {GREEN}{item}{RESET}" for item in commands]
-                     + [f"{GREEN}`wave {commands[0].split()[1]} --help`{RESET} lists the rest"],
+                     + [f"{GREEN}`winwave {commands[0].split()[1]} --help`{RESET} lists the rest"],
                 usage=True)
         # 少写了几个字母（`--pro` 之于 `--proxy`）与拼错不是一回事：前者是有人以为
         # 长旗标能像 git 那样缩写，真给个「Did you mean」只会让他以为下次写对了就行。
@@ -503,11 +503,11 @@ def parse_flags(input_string, command="install", shown=None):
         if prefixes:
             listed = " / ".join(f"{GREEN}{item}{RESET}" for item in prefixes)
             steplog.fail(
-                f"unsafe short prefix {flag} for `wave {command}`",
+                f"unsafe short prefix {flag} for `winwave {command}`",
                 extra=_flag_pointer((shown or input_string).strip(), flag),
                 hint=["Short prefix matching may cause ambiguity, please output the complete option.",
                       f"You probably meant: {listed}",
-                      f"{GREEN}`wave {command} --help`{RESET} lists the flags this command accepts"],
+                      f"{GREEN}`winwave {command} --help`{RESET} lists the flags this command accepts"],
                 usage=True)
 
         # 拼错时给一个候选再报错。--connect-time 与 --connect-timeout 只差三个
@@ -519,9 +519,9 @@ def parse_flags(input_string, command="install", shown=None):
             hint.append(f"Did you mean {GREEN}{suggestion[0]}{RESET}?")
             corrected = _corrected_command(shown or input_string, flag, suggestion[0])
             hint.append(f"Try: {GREEN}{corrected}{RESET}")
-        hint.append(f"{GREEN}`wave {command} --help`{RESET} lists the flags this command accepts")
+        hint.append(f"{GREEN}`winwave {command} --help`{RESET} lists the flags this command accepts")
         steplog.fail(
-            f"illegal option {flag} for `wave {command}`",
+            f"illegal option {flag} for `winwave {command}`",
             extra=_flag_pointer((shown or input_string).strip(), flag),
             hint=hint,
             usage=True)
@@ -531,7 +531,7 @@ def parse_flags(input_string, command="install", shown=None):
 
 
 # 这些旗标后面跟的是一个「值」，那个值不是包名。
-# 少了 --max-time 时，`wave install --max-time 1min jq` 会把 `1min` 当成包名。
+# 少了 --max-time 时，`winwave install --max-time 1min jq` 会把 `1min` 当成包名。
 # `-x` 是 `--proxy` 的短写法（只认空格写法 `-x URL`）。
 FLAGS_TAKING_VALUE = ("-x", "--limit-rate", "--proxy", "--ver", "--max-time",
                       "--connect-timeout", "--content-time",
@@ -557,23 +557,23 @@ def package_index(words):
 
 def first_package_token(input_string):
     # 取第一个真正的包名（跳过 flag 和带值的旗标后面的值），
-    # 这样 `wave install --no-link wget@1.25.0` 与 `wave install wget@1.25.0 --no-link` 等价
+    # 这样 `winwave install --no-link wget@1.25.0` 与 `winwave install wget@1.25.0 --no-link` 等价
     words = input_string.split()[2:]
     index = package_index(words)
     return None if index is None else words[index]
 
 
 def package_specs(input_string):
-    """把 `wave install` 后面的包名解析成列表。
+    """把 `winwave install` 后面的包名解析成列表。
 
     两种写法等价，逗号后面有没有空格都行：
 
-        wave install jq, yq, fx@40.0.2
-        wave install jq,yq,fx@40.0.2
+        winwave install jq, yq, fx@40.0.2
+        winwave install jq,yq,fx@40.0.2
 
     规则只有一条：**逗号分隔**。空格也当分隔（把非旗标的词都收下），因为
-    `wave install jq yq` 本来就只有一个合理解释 —— 装两个。以前多余的那个
-    被静默丢掉，用户以为装上了，`wave list` 里却没有。
+    `winwave install jq yq` 本来就只有一个合理解释 —— 装两个。以前多余的那个
+    被静默丢掉，用户以为装上了，`winwave list` 里却没有。
 
     旗标与旗标的值（`--ver 1.8.2`、`--proxy http://…`）不算包名，判断依据与
     `package_index` 共用 FLAGS_TAKING_VALUE，避免两处走散。
@@ -834,7 +834,7 @@ def _download_with_curl(url, temp_path, config, display_name, expected_sha=None)
             "the bundled curl is missing",
             request=domains.redact_url(url),
             response=str(error),
-            hint=["re-run the installer or 'wave selfupdate' to restore <prefix>/sbin/curl",
+            hint=["re-run the installer or 'winwave selfupdate' to restore <prefix>/sbin/curl",
                   "nothing was downloaded"],
             code=errorcode.NETWORK)
 
@@ -1466,7 +1466,7 @@ def fetch_common_fields(package_name, timeout=DEFAULT_TIMEOUT):
                 f"cannot read the @common metadata for {package_name}",
                 request=url,
                 response=f"HTTP {response.status_code}",
-                hint=[f"check the package exists: `wave search {package_name}`",
+                hint=[f"check the package exists: `winwave search {package_name}`",
                       "check WINWAVE_API_DOMAIN points at <mirror>/Summerwave/sealane/HEAD"],
                 code=errorcode.NOT_FOUND if response.status_code == 404 else errorcode.HTTP)
     except SystemExit:
@@ -1545,16 +1545,16 @@ def _explain_missing_version_list(package_name, api_url, timeout):
         examples, label = name_examples(package_name, names)
         hint = []
         if close:
-            # 建议先 `wave info`：它只读、不装任何东西，用户想核对版本也方便。
-            # 直接给 `wave upgrade` 是错的 —— 这里同时服务 install 与 upgrade 两条路。
-            hint.append(f"did you mean `{close}`?  try: wave info {close}")
+            # 建议先 `winwave info`：它只读、不装任何东西，用户想核对版本也方便。
+            # 直接给 `winwave upgrade` 是错的 —— 这里同时服务 install 与 upgrade 两条路。
+            hint.append(f"did you mean `{close}`?  try: winwave info {close}")
         # 这一句是整段提示的目的：把「名字错」与「网络 / 镜像挂了」分开。
         # 用户看到「HTTP 404」时的第一反应是去查 GitHub 和镜像，而那通常不是原因。
         hint.append(f"the name was checked against all {len(names)} package name(s) "
                     f"in the index, so this is not a network or mirror problem")
         if examples:
             hint.append(f"{label}: " + ", ".join(examples))
-        hint.append("list every match for part of a name: wave search <part of a name>")
+        hint.append("list every match for part of a name: winwave search <part of a name>")
         if domains.is_custom("api"):
             hint.append("if the mirror simply does not carry this package, run it again "
                         "and answer y to use the official source")
@@ -1657,27 +1657,27 @@ INSTALL_STEPS = [
 
 
 def _invoked_as():
-    """用户敲的那个名字：`wave`，而不是 `wave.py`。报错里的命令要能直接照抄。"""
+    """用户敲的那个名字：`winwave`，而不是 `winwave.py`。报错里的命令要能直接照抄。"""
     name = Path(sys.argv[0]).name
-    return "wave" if name.startswith("wave") else name
+    return "winwave" if name.startswith("winwave") else name
 
 
 def _launcher_path():
     """启动器的绝对路径。
 
-    `sudo wave install` 经常跑不通：sudo 默认 env_reset，PATH 被换成它自己的
-    默认值，而 wave 在 <prefix>/links 里 —— 那是用户自己加进 PATH 的目录。
+    `sudo winwave install` 经常跑不通：sudo 默认 env_reset，PATH 被换成它自己的
+    默认值，而 winwave 在 <prefix>/links 里 —— 那是用户自己加进 PATH 的目录。
     报错里给全路径，用户复制就能跑，不必先猜「为什么 command not found」。
     """
-    launcher = PREFIX / "lib" / "wave"
+    launcher = PREFIX / "lib" / "winwave"
     return str(launcher) if launcher.exists() else _invoked_as()
 
 
 def handle_install(input_string):
-    """`wave install` 的入口：一个包走原路径，多个包（逗号分隔）逐个装。
+    """`winwave install` 的入口：一个包走原路径，多个包（逗号分隔）逐个装。
 
     多个包时逐个安装，**一个失败不影响其余**：装完统一汇总，有失败就以非 0 退出。
-    这样 `wave install jq, yq, fx` 里某一个名字打错，不会让另外两个白等一场 ——
+    这样 `winwave install jq, yq, fx` 里某一个名字打错，不会让另外两个白等一场 ——
     而逐个装的选择也正是 apt/brew 用户的直觉。
     """
     # 旗标先校验一次，再拆包名。否则拼错的取值旗标（`--limit-rte 10k`）会让
@@ -1693,7 +1693,7 @@ def handle_install(input_string):
             "--ver cannot be used when installing several packages",
             extra=f"packages: {', '.join(specs)}; --ver {ver_flag}",
             hint=["put the version on the package itself, e.g. "
-                  "wave install jq@1.8.2, yq@2.47.1",
+                  "winwave install jq@1.8.2, yq@2.47.1",
                   "or install them one by one if they need the same --ver"],
                 code=errorcode.USAGE)
 
@@ -1706,7 +1706,7 @@ def handle_install(input_string):
         silent.say(f"🌊 [{index}/{total}] {spec}")
         progressjson.package(spec, "start")
         try:
-            _install_single(f"wave install {spec} {flags}".strip())
+            _install_single(f"winwave install {spec} {flags}".strip())
             installed.append(spec)
             progressjson.package(spec, "ok")
         except SystemExit as exit_error:
@@ -1730,19 +1730,19 @@ def handle_install(input_string):
             extra=", ".join(failed),
             hint=["the packages listed as ok above are installed and usable",
                   "fix the problem and run the failed ones again, e.g. "
-                  f"wave install {failed[0]}"])
+                  f"winwave install {failed[0]}"])
     sys.exit(0)
 
 
 def _install_single(input_string, skip_installed_prompt=False):
     """安装一个包，并在整段过程里持有安装树的锁（见 lib/lock.py）。
 
-    `skip_installed_prompt` 给 `wave reinstall` 用：它本来就是「同一版本再来一遍」，
+    `skip_installed_prompt` 给 `winwave reinstall` 用：它本来就是「同一版本再来一遍」，
     不能再因为「已经装过」而反问一次。
     """
     from lock import tree_lock
     with tree_lock("install"):
-        # 拿到锁才敢打扫：downloads/tmp 里可能有另一个 wave 正在写的 .partial
+        # 拿到锁才敢打扫：downloads/tmp 里可能有另一个 winwave 正在写的 .partial
         # （见 lib/lock.py 的说明）。放在下载之前，顺手腾出的空间正好给这次用。
         from downloads import sweep_stale_partials
         sweep_stale_partials()
@@ -1796,7 +1796,7 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
         steplog.fail(
             "no package name on the command line",
             extra=f"you entered: {input_string.strip() or '(empty)'}",
-            hint="usage: wave install <package>, for example wave install jq",
+            hint="usage: winwave install <package>, for example winwave install jq",
                 code=errorcode.USAGE)
 
     if "@" in raw_pkg:
@@ -1829,7 +1829,7 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
             steplog.fail(
                 "the package name carries a version and --ver was given too",
                 extra=f"package {raw_pkg}, --ver {ver_flag}",
-                hint="keep only one, e.g. wave install jq@1.8.2 or wave install jq --ver 1.8.2",
+                hint="keep only one, e.g. winwave install jq@1.8.2 or winwave install jq --ver 1.8.2",
                 code=errorcode.USAGE)
         ParsePkgVersion = raw_pkg.split("@", 1)[1].strip()
         if not ParsePkgVersion:
@@ -1841,17 +1841,17 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
             #     那三行「允许哪些字符」对一个漏写毫无帮助。
             # 所以在这里就地停下：说清是什么毛病，插入符指到漏写的位置，再给一行
             # 能直接照抄的示例。早于任何网络请求 —— 连版本列表都不去取。
-            shown = f"wave install {raw_pkg}"
+            shown = f"winwave install {raw_pkg}"
             steplog.fail(
                 'version missing after "@"',
                 extra=f"{shown}\n{' ' * (len(shown) - 1)}^",
-                hint="wave install jq@1.8.2",
+                hint="winwave install jq@1.8.2",
                 code=errorcode.USAGE)
         steplog.detail(f"version from the package name: {ParsePkgVersion}")
     elif ver_flag is not None:
         if not ver_flag:
             steplog.fail("--ver was given without a version number",
-                         hint="for example: wave install jq --ver 1.8.2")
+                         hint="for example: winwave install jq --ver 1.8.2")
         ParsePkgVersion = ver_flag
         steplog.detail(f"version from --ver: {ParsePkgVersion}")
     else:
@@ -1892,8 +1892,8 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
             steplog.fail(
                 f"{label} is already installed; not reinstalling",
                 hint=["answer y at the prompt to reinstall it",
-                      f"or run `wave reinstall {label}`",
-                      f"or `wave uninstall {ParsePkgName}` removes it first"],
+                      f"or run `winwave reinstall {label}`",
+                      f"or `winwave uninstall {ParsePkgName}` removes it first"],
                 code=errorcode.DECLINED)
 
     # 5. 获取 URL 和 SHA256（deps 也写在该版本文件里）
@@ -1926,7 +1926,7 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
                 f"the mirror has no version record for {ParsePkgName}@{ParsePkgVersion}",
                 request=pkg_version_url,
                 response="404 Not Found",
-                hint=[f"run `wave search {ParsePkgName}` to see the available versions",
+                hint=[f"run `winwave search {ParsePkgName}` to see the available versions",
                       "check WINWAVE_API_DOMAIN points at <mirror>/Summerwave/sealane/HEAD"],
             code=errorcode.NOT_FOUND)
         steplog.fail(
@@ -2012,7 +2012,7 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
     # “管理员是 owner”的文件，0700 拦不住安装者本人。所以在下载前就拒绝，
     # 让调用方改用绝对路径的 sudo —— sudo 的 secure_path 不含 <prefix>/bin。
     if needs_sudo and not platforminfo.is_admin():
-        launcher = PREFIX / "bin" / "wave"
+        launcher = PREFIX / "bin" / "winwave"
         steplog.fail(
             f"{ParsePkgName}@{ParsePkgVersion} needs root; run it with sudo",
             request=pkg_version_url,
@@ -2030,7 +2030,7 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
             request=pkg_version_url,
             hint=["nothing was downloaded or installed",
                   "run it again and answer y at the prompt to install anyway",
-                  f"`wave info {ParsePkgName}` shows the declaration"],
+                  f"`winwave info {ParsePkgName}` shows the declaration"],
                 code=errorcode.DECLINED)
 
     # 6. 从哪儿取、文件叫什么，交给 domains.resolve_payload 决定。
@@ -2076,7 +2076,7 @@ def _install_single_locked(input_string, skip_installed_prompt=False):
                             "drop --no to answer the prompt yourself")
             else:
                 hint.append("answer y at the prompt to fetch it from the upstream release, or")
-            hint.append(f"install a version the mirror does carry: `wave info {ParsePkgName}`")
+            hint.append(f"install a version the mirror does carry: `winwave info {ParsePkgName}`")
             steplog.fail(
                 f"{ParsePkgName}@{ParsePkgVersion} is not on the mirror",
                 request=domains.redact_url(payload["url"]),

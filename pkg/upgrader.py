@@ -2,7 +2,7 @@
 
 # upgrader.py
 #
-# `wave upgrade <package>`：把已装或未装的包带到索引里的最新版本。
+# `winwave upgrade <package>`：把已装或未装的包带到索引里的最新版本。
 #
 # 因为支持多版本共存，install 一个新版本不会动旧的，所以「升级」需要额外的收尾动作 ——
 # 这就是 `--remove-old-version` 及其别名存在的原因：
@@ -43,10 +43,10 @@ ALL_SHORT = "a"
 
 # 需要记下来、但不属于「删除旧版本」的写法，留着给将来扩展
 REJECTED_FLAGS = {
-    "--ver": "Use 'wave install <package>@<version>' to install a specific version",
-    "--no-link": "Run 'wave link <package>@<version>' afterwards to choose the linked version",
+    "--ver": "Use 'winwave install <package>@<version>' to install a specific version",
+    "--no-link": "Run 'winwave link <package>@<version>' afterwards to choose the linked version",
     # MacWave 4.0 的旧名，同样拒绝；提示里给的是规范写法
-    "--unlink": "Run 'wave link <package>@<version>' afterwards to choose the linked version",
+    "--unlink": "Run 'winwave link <package>@<version>' afterwards to choose the linked version",
 }
 
 
@@ -103,7 +103,7 @@ def ask_yes_no(prompt):
 def remove_old_versions(bin_name, keep_version, assume_yes=False):
     """移除 keep_version 之外的所有已装版本，保留 keep_version。
 
-    assume_yes：批量升级时用。`wave upgrade --all -X` 已经把「删旧版本」这件事
+    assume_yes：批量升级时用。`winwave upgrade --all -X` 已经把「删旧版本」这件事
     对每个包都说了，再逐个包弹一次问题既啰嗦又容易答错对象；所以批量模式下
     直接按用户写下的意图执行。
     """
@@ -196,7 +196,7 @@ def upgrade_everything(words, remove_old):
         return
 
     # bin/ 里是 bin_name，索引里是包名，两者不一定相同（choma -> ChOma）。
-    # 复用 latest 的对照逻辑，这样 `wave latest -a` 报的集合与这里逐个升级的集合一致。
+    # 复用 latest 的对照逻辑，这样 `winwave latest -a` 报的集合与这里逐个升级的集合一致。
     # 三档超时也要作用在这一步：它同样是请求。解析入口只有 cli/common.py 一个，
     # 所以从剥掉 upgrade 专属旗标之后剩下的词里取。
     index_names = fetch_names(detect_arch(), common.parse(words).timeouts)
@@ -212,7 +212,7 @@ def upgrade_everything(words, remove_old):
     for bin_name, package_name in zip(targets, packages):
         before = set(find_installed_versions(bin_name))
         try:
-            handle_upgrade(f"wave upgrade {package_name} {tail}".strip(), assume_yes=True)
+            handle_upgrade(f"winwave upgrade {package_name} {tail}".strip(), assume_yes=True)
         except SystemExit as status:
             # 单个包失败（索引里没有、下载/校验失败）只记账，继续下一个
             if status.code not in (0, None):
@@ -264,7 +264,7 @@ def _handle_upgrade_locked(input_string, assume_yes=False):
         if package_index(words) is not None:
             print(f"{RED_BOLD}🌊 Error: --all upgrades every installed package; "
                   f"drop the package name.{RESET}")
-            print(f"{YELLOW}🌊 Either 'wave upgrade <package>' or 'wave upgrade --all'.{RESET}")
+            print(f"{YELLOW}🌊 Either 'winwave upgrade <package>' or 'winwave upgrade --all'.{RESET}")
             sys.exit(1)
         upgrade_everything(words, remove_old)
         return
@@ -272,14 +272,14 @@ def _handle_upgrade_locked(input_string, assume_yes=False):
     index = package_index(words)
     if index is None:
         print(f"{RED_BOLD}🌊 Error: Missing package name.{RESET}")
-        print(f"{YELLOW}🌊 Use 'wave upgrade <package>', "
-              f"or 'wave upgrade --all' for every installed package.{RESET}")
+        print(f"{YELLOW}🌊 Use 'winwave upgrade <package>', "
+              f"or 'winwave upgrade --all' for every installed package.{RESET}")
         sys.exit(1)
 
     raw_package = words[index]
     if "@" in raw_package:
         print(f"{RED_BOLD}🌊 Error: upgrade always targets the latest version.{RESET}")
-        print(f"{YELLOW}🌊 Use 'wave install {raw_package}' to install that exact version.{RESET}")
+        print(f"{YELLOW}🌊 Use 'winwave install {raw_package}' to install that exact version.{RESET}")
         sys.exit(1)
 
     package_name = require_safe_token(raw_package, "package name")
@@ -287,8 +287,8 @@ def _handle_upgrade_locked(input_string, assume_yes=False):
     # 其余旗标交给 install 的白名单校验：upgrade 自己的旗标已经在上面剥掉了，
     # 所以这里能接受的恰好就是 install 能接受的减去被拒绝的那两个。
     # probe 只用于解析（复用 install 的白名单），不该出现在报错文案里：
-    # 用户敲的是 `wave upgrade jq --bad`，回显的必须就是这一条。
-    probe = "wave install placeholder " + " ".join(words[:index] + words[index + 1:])
+    # 用户敲的是 `winwave upgrade jq --bad`，回显的必须就是这一条。
+    probe = "winwave install placeholder " + " ".join(words[:index] + words[index + 1:])
     # 变量名不能叫 flags：那会盖住模块 flags（下面要用它的 ALIASES）
     accepted_flags = parse_flags(probe, command="upgrade", shown=input_string)
     for flag, hint in REJECTED_FLAGS.items():
@@ -345,7 +345,7 @@ def _handle_upgrade_locked(input_string, assume_yes=False):
         # 只把包名换成「包名@最新版本」，其余旗标原样带下去
         install_words = list(words)
         install_words[index] = f"{package_name}@{latest}"
-        handle_install(" ".join(["wave", "install"] + install_words))
+        handle_install(" ".join(["winwave", "install"] + install_words))
         did_install = True
 
     if did_install:
@@ -355,7 +355,7 @@ def _handle_upgrade_locked(input_string, assume_yes=False):
             sys.exit(1)
     else:
         # 没下载任何东西时也要把不带版本号的链接指到 keep ——
-        # 否则「已经是最新」却仍让 `wave` 命令跑着旧版本。
+        # 否则「已经是最新」却仍让 `winwave` 命令跑着旧版本。
         try:
             from linker import link_package
             linked = link_package(bin_name, keep)

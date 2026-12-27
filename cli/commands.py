@@ -7,28 +7,28 @@
 # 一张表同时喂四个地方：
 #
 #   1. cli/args.py          命令分发（名字 → 模块 / 处理函数 / 要不要传命令行）
-#   2. `wave -h`            Commands 一节的每一行（名字 + 一句话）
-#   3. `wave <cmd> --help`  用法 / 说明 / 旗标 / 示例
+#   2. `winwave -h`            Commands 一节的每一行（名字 + 一句话）
+#   3. `winwave <cmd> --help`  用法 / 说明 / 旗标 / 示例
 #   4. man/ 与 info/        由 scripts/build_docs.py 从 2、3 生成
 #
 # 为什么合成一处：这几份以前各写一遍，删掉一条命令要记得改两个字典 + 一条
 # if/elif 分支，漏一处的症状又各不相同 —— 帮助里挂着一条敲下去是 unknown
-# command 的僵尸命令（`wave -h` 从 MacWave 1.x 一直残留到 MacWave 2.3.1 才被发现），或者命令
+# command 的僵尸命令（`winwave -h` 从 MacWave 1.x 一直残留到 MacWave 2.3.1 才被发现），或者命令
 # 能分发但没有任何帮助。现在删除即删除：一张表里没有，四个地方都没有。
 #
 # 加一条命令要动的只有这里 + 处理函数本身。test/cli/commands_test.bash 盯三件事：
 # 表里的模块与函数真的存在、帮助里列出的旗标是处理函数真接受的、README 里有它。
 #
 # 字段：
-#   name          命令名（argv 里的第一词，也是 `wave <name> --help` 的键）
+#   name          命令名（argv 里的第一词，也是 `winwave <name> --help` 的键）
 #   module        处理函数所在的模块（组件目录之一里的模块名）
 #   handler       处理函数名；标准签名是 handler(input_string)
 #   takes_input   False 表示无参调用 handler()（shellenv / version）
-#   listed        False 表示它不出现在 `wave -h` 的 Commands 一节（version 走 -V）
-#   summary       一句话，`wave -h` 里那一行
-#   usage/desc/flags/examples    `wave <cmd> --help` 与手册的正文
+#   listed        False 表示它不出现在 `winwave -h` 的 Commands 一节（version 走 -V）
+#   summary       一句话，`winwave -h` 里那一行
+#   usage/desc/flags/examples    `winwave <cmd> --help` 与手册的正文
 #
-# 这个文件**不 import 任何东西**：`wave -h` 会在没有安装树、依赖也没装全的
+# 这个文件**不 import 任何东西**：`winwave -h` 会在没有安装树、依赖也没装全的
 # 环境里被调用，能早退就早退。校验放在测试里，不放在启动路径上。
 
 
@@ -55,7 +55,7 @@ class Command:
         return f"Command({self.name!r} -> {self.module}.{self.handler})"
 
 
-# 顺序即 `wave -h` 里的顺序。
+# 顺序即 `winwave -h` 里的顺序。
 COMMANDS = (
     Command(
         name="install",
@@ -64,7 +64,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Install one or more packages (latest version)",
-        usage="wave install <package>[@<version>] [, <package>[@<version>] ...] [flags]",
+        usage="winwave install <package>[@<version>] [, <package>[@<version>] ...] [flags]",
         desc="Install a package, or one specific version of it. Several packages can be "
              "given at once, separated by commas; each may carry its own @version. "
              "If the package (or the named version) is already installed, it asks whether "
@@ -100,12 +100,12 @@ COMMANDS = (
             ("-v, --verbose", "Verbose mode"),
         ],
         examples=[
-            "wave install jq",
-            "wave install ffmpeg@6.1",
-            "wave install jq, yq, fx@40.0.2",
-            "wave install jq,yq",
-            "wave install jq --limit-rate 1M",
-            "wave install jq --max-time=1min",
+            "winwave install jq",
+            "winwave install ffmpeg@6.1",
+            "winwave install jq, yq, fx@40.0.2",
+            "winwave install jq,yq",
+            "winwave install jq --limit-rate 1M",
+            "winwave install jq --max-time=1min",
         ],
     ),
     Command(
@@ -115,7 +115,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Install a package at the latest version",
-        usage="wave upgrade <package> | wave upgrade --all",
+        usage="winwave upgrade <package> | winwave upgrade --all",
         desc="Upgrade a package to its latest version; with --all, every installed package. Old versions are kept — -X, --remove-old-versions removes them in the same run.",
         flags=[
             ("-a, --all", "Upgrade every installed package that has a newer version"),
@@ -148,10 +148,10 @@ COMMANDS = (
             ("-v, --verbose", "Verbose mode"),
         ],
         examples=[
-            "wave upgrade jq",
-            "wave upgrade jq -X",
-            "wave upgrade --all",
-            "wave upgrade jq --remove-old-versions --max-time=2min",
+            "winwave upgrade jq",
+            "winwave upgrade jq -X",
+            "winwave upgrade --all",
+            "winwave upgrade jq --remove-old-versions --max-time=2min",
         ],
     ),
     Command(
@@ -161,7 +161,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Reinstall the version(s) you already have",
-        usage="wave reinstall <package>[@<version>] [, ...] | wave reinstall --all",
+        usage="winwave reinstall <package>[@<version>] [, ...] | winwave reinstall --all",
         desc="Download and install the same version again, replacing what is on disk. "
              "Useful when a package was rebuilt under the same version number (MacWave 4.6 "
              "relocated Mach-O files to @loader_path), when files were damaged, or to "
@@ -197,10 +197,10 @@ COMMANDS = (
             ("--no", "Assume no for every question: never lower a safeguard. Long form only; `-y` is still accepted but no longer advertised"),
         ],
         examples=[
-            "wave reinstall jq",
-            "wave reinstall jq@1.8.2",
-            "wave reinstall jq, yq",
-            "wave reinstall --all",
+            "winwave reinstall jq",
+            "winwave reinstall jq@1.8.2",
+            "winwave reinstall jq, yq",
+            "winwave reinstall --all",
         ],
     ),
     Command(
@@ -210,11 +210,11 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Check the install tree for problems (read-only)",
-        usage="wave doctor [check ...] [--raw] [--list-checks]",
+        usage="winwave doctor [check ...] [--raw] [--list-checks]",
         desc="Look for things that are already broken but rarely noticed: a version "
              "directory without its executable, a command a receipt records that is no "
              "longer linked (missed), a dangling link, a package that was never linked, a "
-             "bin/ entry or a Shore/ package that wave did not install (unwaved), an "
+             "bin/ entry or a Shore/ package that winwave did not install (unwaved), an "
              "orphaned dependency tree, an artifact that still names an absolute install "
              "path. Nothing is changed; every finding comes with the command that fixes "
              "it. The exit status is the number of problems found, so it can be used in "
@@ -224,10 +224,10 @@ COMMANDS = (
             ("--list-checks", "List the check names and what each one looks at"),
         ],
         examples=[
-            "wave doctor",
-            "wave doctor links",
-            "wave doctor --raw",
-            "wave doctor --list-checks",
+            "winwave doctor",
+            "winwave doctor links",
+            "winwave doctor --raw",
+            "winwave doctor --list-checks",
         ],
     ),
     Command(
@@ -237,7 +237,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Uninstall one or more packages",
-        usage="wave uninstall <package>[@<version>[@<version>...]] [, ...] [flags]",
+        usage="winwave uninstall <package>[@<version>[@<version>...]] [, ...] [flags]",
         desc="Uninstall a package version. Several packages can be given at once, "
              "separated by commas; a package may carry several @versions, or @all for "
              "every installed version. The unversioned link falls back to the highest "
@@ -251,11 +251,11 @@ COMMANDS = (
                             "depends on it"),
         ],
         examples=[
-            "wave uninstall jq",
-            "wave uninstall ffmpeg@6.1",
-            "wave uninstall jq, yq",
-            "wave uninstall ffmpeg@6.1@6.0, jq@all",
-            "wave uninstall jq -a",
+            "winwave uninstall jq",
+            "winwave uninstall ffmpeg@6.1",
+            "winwave uninstall jq, yq",
+            "winwave uninstall ffmpeg@6.1@6.0, jq@all",
+            "winwave uninstall jq -a",
         ],
     ),
     Command(
@@ -265,7 +265,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="List installed packages",
-        usage="wave list [--raw|--json]",
+        usage="winwave list [--raw|--json]",
         desc="List the packages you have installed, with their versions, in two "
              "columns. Index aliases are shown in parentheses after the installed "
              "name (for example `java@21.0.13.1 (alias: openjdk)`). --json prints "
@@ -275,9 +275,9 @@ COMMANDS = (
             ("--json", "Print as JSON: one object with each package and all its installed versions"),
         ],
         examples=[
-            "wave list",
-            "wave list --raw",
-            "wave list --json",
+            "winwave list",
+            "winwave list --raw",
+            "winwave list --json",
         ],
     ),
     Command(
@@ -287,7 +287,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Show a detailed inventory of installed packages (local only)",
-        usage="wave status [--json|--raw]",
+        usage="winwave status [--json|--raw]",
         desc="Read the install tree and report what is installed, where, how big, "
              "when it was installed, whether you requested it or it came in as a "
              "dependency, and which packages depend on it. Nothing is downloaded.",
@@ -296,9 +296,9 @@ COMMANDS = (
             ("--raw", "One name@version per line, like list --raw"),
         ],
         examples=[
-            "wave status",
-            "wave status --json",
-            "wave status --raw",
+            "winwave status",
+            "winwave status --json",
+            "winwave status --raw",
         ],
     ),
     Command(
@@ -308,7 +308,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Search for a package in the index",
-        usage="wave search <keyword> [--json] | wave search --all [--json]",
+        usage="winwave search <keyword> [--json] | winwave search --all [--json]",
         desc="Search the online package index. With --all, list every package "
              "without a keyword; --json prints the matches as a structured object.",
         flags=[
@@ -316,9 +316,9 @@ COMMANDS = (
             ("--json", "Print as JSON: {query, all, packages}"),
         ],
         examples=[
-            "wave search json",
-            "wave search --all",
-            "wave search --all --json",
+            "winwave search json",
+            "winwave search --all",
+            "winwave search --all --json",
         ],
     ),
     Command(
@@ -328,7 +328,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Display detailed information about a package",
-        usage="wave info <package> [--json|--yaml|--toml|--raw]",
+        usage="winwave info <package> [--json|--yaml|--toml|--raw]",
         desc="Show author, description, homepage, aliases and the installed / "
              "available versions. Accepts any alias declared by the index.",
         flags=[
@@ -338,9 +338,9 @@ COMMANDS = (
             ("--raw", "Print as stored"),
         ],
         examples=[
-            "wave info jq",
-            "wave info jq --json",
-            "wave info jq --raw",
+            "winwave info jq",
+            "winwave info jq --json",
+            "winwave info jq --raw",
         ],
     ),
     Command(
@@ -350,7 +350,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Update Summerwave itself to the latest version",
-        usage="wave selfupdate [flags]",
+        usage="winwave selfupdate [flags]",
         desc="Update Summerwave itself to the version published in the self-update repository.",
         flags=[
             ("--check", "Only report whether a newer version exists; never download or change anything"),
@@ -361,11 +361,11 @@ COMMANDS = (
             ("--dry-run", "Print what would be updated and change nothing (no download, no agreement prompt)"),
         ],
         examples=[
-            "wave selfupdate",
-            "wave selfupdate --check",
-            "wave selfupdate --check --json",
-            "wave selfupdate --max-time=2min",
-            "wave selfupdate --dry-run",
+            "winwave selfupdate",
+            "winwave selfupdate --check",
+            "winwave selfupdate --check --json",
+            "winwave selfupdate --max-time=2min",
+            "winwave selfupdate --dry-run",
         ],
     ),
     Command(
@@ -375,7 +375,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Show the release notes for a Summerwave version",
-        usage="wave changelog [<version>] [--zh|--en]",
+        usage="winwave changelog [<version>] [--zh|--en]",
         desc="Print the release notes from the GitHub release, so you can see what "
              "changed before updating. Without a version it shows the latest release; "
              "with one it matches that version's tag.",
@@ -384,9 +384,9 @@ COMMANDS = (
             ("--en", "Print the English section"),
         ],
         examples=[
-            "wave changelog",
-            "wave changelog 0.4.2",
-            "wave changelog --zh",
+            "winwave changelog",
+            "winwave changelog 0.4.2",
+            "winwave changelog --zh",
         ],
     ),
     Command(
@@ -396,15 +396,15 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Link installed packages without a version number",
-        usage="wave link <package>[@<version>] | wave link --all",
+        usage="winwave link <package>[@<version>] | winwave link --all",
         desc="Create a versionless shortcut, or re-point it at another installed version. Installs and uninstalls keep it up to date afterwards.",
         flags=[
             ("--all, -a", "Apply to every installed package"),
         ],
         examples=[
-            "wave link jq",
-            "wave link ffmpeg@6.1",
-            "wave link --all",
+            "winwave link jq",
+            "winwave link ffmpeg@6.1",
+            "winwave link --all",
         ],
     ),
     Command(
@@ -414,14 +414,14 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Remove those unversioned links",
-        usage="wave unlink <package> | wave unlink --all",
+        usage="winwave unlink <package> | winwave unlink --all",
         desc="Remove the versionless shortcut. A later uninstall will not re-create it.",
         flags=[
             ("--all, -a", "Apply to every installed package"),
         ],
         examples=[
-            "wave unlink jq",
-            "wave unlink --all",
+            "winwave unlink jq",
+            "winwave unlink --all",
         ],
     ),
     Command(
@@ -431,7 +431,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Show which version an unversioned link points to",
-        usage="wave linkquery [<package> | --all] [--raw]",
+        usage="winwave linkquery [<package> | --all] [--raw]",
         desc="Show which version the versionless shortcut points at, as "
              "name => version. With no package (or with --all) it lists every "
              "installed package, two columns when the terminal is wide enough.",
@@ -442,9 +442,9 @@ COMMANDS = (
                       "no emoji, no columns"),
         ],
         examples=[
-            "wave linkquery jq",
-            "wave linkquery --all",
-            "wave linkquery --raw",
+            "winwave linkquery jq",
+            "winwave linkquery --all",
+            "winwave linkquery --raw",
         ],
     ),
     Command(
@@ -454,15 +454,15 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Link commands that appeared inside an installed tree",
-        usage="wave relink [<package> ...]",
+        usage="winwave relink [<package> ...]",
         desc="Create the missing versionless shortcuts for executables that were "
              "added to an installed tree after install time — typically the console "
              "scripts a `pip install` writes into Shore/python3/<version>/bin/. "
-             "Existing links are left alone, so `wave unlink` is not undone.",
+             "Existing links are left alone, so `winwave unlink` is not undone.",
         flags=[],
         examples=[
-            "wave relink",
-            "wave relink python3",
+            "winwave relink",
+            "winwave relink python3",
         ],
     ),
     Command(
@@ -472,10 +472,10 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Show which addresses packages are fetched from",
-        usage="wave mirror | wave mirror get [<name>] | wave mirror set <name> <value> | wave mirror set --all <url> | wave mirror unset <name>",
+        usage="winwave mirror | winwave mirror get [<name>] | winwave mirror set <name> <value> | winwave mirror set --all <url> | winwave mirror unset <name>",
         desc="Show the address each kind of data is fetched from, including the built-in "
              "defaults for anything not overridden. `set` and `unset` write those settings "
-             "into a per-user file that every wave command reads (macOS: "
+             "into a per-user file that every winwave command reads (macOS: "
              "~/Library/Application Support/Summerwave/env.sh, Linux: "
              "~/.config/summerwave/env.sh), which is what makes a mirror reachable from a "
              "GUI started by the Finder — no shell environment involved. A real environment "
@@ -494,10 +494,10 @@ COMMANDS = (
             ("--hide-user", "Hide the user name"),
         ],
         examples=[
-            "wave mirror",
-            "wave mirror --raw",
-            "wave mirror --json",
-            "wave mirror --show-password",
+            "winwave mirror",
+            "winwave mirror --raw",
+            "winwave mirror --json",
+            "winwave mirror --show-password",
         ],
     ),
     Command(
@@ -507,10 +507,10 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="List every package in the index (one snapshot, no per-package requests)",
-        usage="wave catalog [--json] [--refresh]",
+        usage="winwave catalog [--json] [--refresh]",
         desc="Print the whole index from a single cached snapshot: name, versions that "
              "run on this machine, and the one-line description. The snapshot is "
-             "downloaded once and reused by `wave info`, `wave search` and `wave latest`; "
+             "downloaded once and reused by `winwave info`, `winwave search` and `winwave latest`; "
              "it is revalidated with a conditional request after six hours. --json is the "
              "shape GUIs want, --refresh forces a full download.",
         flags=[
@@ -522,9 +522,9 @@ COMMANDS = (
             ("-v, --verbose", "Print each request as it is made"),
         ],
         examples=[
-            "wave catalog",
-            "wave catalog --json",
-            "wave catalog --refresh",
+            "winwave catalog",
+            "winwave catalog --json",
+            "winwave catalog --refresh",
         ],
     ),
     Command(
@@ -534,8 +534,8 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Inspect or refresh the cached copy of the index",
-        usage="wave index [status|refresh|clear]",
-        desc="The local snapshot is what makes `wave catalog` and `wave info` fast. "
+        usage="winwave index [status|refresh|clear]",
+        desc="The local snapshot is what makes `winwave catalog` and `winwave info` fast. "
              "status prints where it is, how old it is and how many packages it holds; "
              "refresh downloads it again; clear deletes it so the next command fetches "
              "a fresh one.",
@@ -547,10 +547,10 @@ COMMANDS = (
             ("-v, --verbose", "Print each request as it is made"),
         ],
         examples=[
-            "wave index",
-            "wave index status --json",
-            "wave index refresh",
-            "wave index clear",
+            "winwave index",
+            "winwave index status --json",
+            "winwave index refresh",
+            "winwave index clear",
         ],
     ),
     Command(
@@ -559,13 +559,13 @@ COMMANDS = (
         handler="handle_update",
         takes_input=True,
         listed=True,
-        summary="Refresh the local copy of the index (not wave itself)",
-        usage="wave update [--json]",
-        desc="Fetch the package index again so `wave search`, `wave info` and `wave "
+        summary="Refresh the local copy of the index (not winwave itself)",
+        usage="winwave update [--json]",
+        desc="Fetch the package index again so `winwave search`, `winwave info` and `winwave "
              "latest` see the newest versions. Nothing is installed or upgraded — that is "
-             "`wave upgrade` — and wave itself is not touched, that is `wave selfupdate`. "
+             "`winwave upgrade` — and winwave itself is not touched, that is `winwave selfupdate`. "
              "The package managers people come from call this `update`, so it exists as "
-             "its own word rather than only as `wave index refresh`.",
+             "its own word rather than only as `winwave index refresh`.",
         flags=[
             ("--json", "Machine-readable output"),
             ("--max-time <string>", "Maximum total time for one request (40s, 1min)"),
@@ -574,10 +574,10 @@ COMMANDS = (
             ("-v, --verbose", "Print each request as it is made"),
         ],
         examples=[
-            "wave update",
-            "wave update --json",
-            "wave upgrade",
-            "wave selfupdate",
+            "winwave update",
+            "winwave update --json",
+            "winwave upgrade",
+            "winwave selfupdate",
         ],
     ),
     Command(
@@ -587,7 +587,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Show which packages have a newer version available",
-        usage="wave latest <package> | wave latest --all",
+        usage="winwave latest <package> | winwave latest --all",
         desc="Compare what you have with the newest version in the index; nothing is downloaded.",
         flags=[
             ("-a, --all", "Check every installed package"),
@@ -598,10 +598,10 @@ COMMANDS = (
             ("-v, --verbose", "Print each request as it is made"),
         ],
         examples=[
-            "wave latest jq",
-            "wave latest --all",
-            "wave latest --all --json",
-            "wave latest -a --max-time=1min",
+            "winwave latest jq",
+            "winwave latest --all",
+            "winwave latest --all --json",
+            "winwave latest -a --max-time=1min",
         ],
     ),
     Command(
@@ -611,8 +611,8 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="List installed packages that have a newer version (JSON for GUIs)",
-        usage="wave outdated [--json] [--all]",
-        desc="Same lookup as `wave latest --all`, but only the packages that actually have "
+        usage="winwave outdated [--json] [--all]",
+        desc="Same lookup as `winwave latest --all`, but only the packages that actually have "
              "an update. Nothing is downloaded. --json prints one object per package with "
              "name / installed / latest / status, where status is one of update-available, "
              "up-to-date, local-is-newer, not-installed, not-in-index, no-version-list, "
@@ -626,9 +626,9 @@ COMMANDS = (
             ("-v, --verbose", "Print each request as it is made"),
         ],
         examples=[
-            "wave outdated",
-            "wave outdated --json",
-            "wave outdated --all --json",
+            "winwave outdated",
+            "winwave outdated --json",
+            "winwave outdated --all --json",
         ],
     ),
     Command(
@@ -637,18 +637,18 @@ COMMANDS = (
         handler="handle_prefix",
         takes_input=True,
         listed=True,
-        summary="Print the directory Summerwave is installed into (also `wave --prefix`)",
-        usage="wave prefix [--raw] | wave --prefix [--raw]",
-        desc="Print Summerwave's install root, which is where the binaries, the links and the dependencies live. It is fixed: /opt/macwave on macOS and /home/linuxwave/.linuxwave on Linux, with no configuration file involved. A path under your home directory is shown with ~. With --raw it prints the absolute path as-is and nothing else. `wave --prefix` is the Homebrew-style shorthand and always prints the bare absolute path. `--raw` is accepted with either spelling and in any position.",
+        summary="Print the directory Summerwave is installed into (also `winwave --prefix`)",
+        usage="winwave prefix [--raw] | winwave --prefix [--raw]",
+        desc="Print Summerwave's install root, which is where the binaries, the links and the dependencies live. It is fixed: /opt/macwave on macOS and /home/linuxwave/.linuxwave on Linux, with no configuration file involved. A path under your home directory is shown with ~. With --raw it prints the absolute path as-is and nothing else. `winwave --prefix` is the Homebrew-style shorthand and always prints the bare absolute path. `--raw` is accepted with either spelling and in any position.",
         flags=[
             ("--raw", "Print the absolute path as-is, with no emoji or colour (for scripts)"),
         ],
         examples=[
-            "wave prefix",
-            "wave prefix --raw",
-            "wave --prefix",
-            "wave --prefix --raw",
-            "cd \"$(wave --prefix)\"",
+            "winwave prefix",
+            "winwave prefix --raw",
+            "winwave --prefix",
+            "winwave --prefix --raw",
+            "cd \"$(winwave --prefix)\"",
         ],
     ),
     Command(
@@ -658,13 +658,13 @@ COMMANDS = (
         takes_input=False,
         listed=True,
         summary="Print the shell code that puts Summerwave on your PATH",
-        usage="wave shellenv",
+        usage="winwave shellenv",
         desc="Print the shell code that prepends Summerwave's directories to PATH. You eval it once from your shell profile; it does nothing on its own.",
         flags=[
         ],
         examples=[
-            "eval \"$(/opt/macwave/bin/wave shellenv)\"",
-            "echo 'eval \"$(/opt/macwave/bin/wave shellenv)\"' >> ~/.zprofile",
+            "eval \"$(/opt/macwave/bin/winwave shellenv)\"",
+            "echo 'eval \"$(/opt/macwave/bin/winwave shellenv)\"' >> ~/.zprofile",
         ],
     ),
     Command(
@@ -674,7 +674,7 @@ COMMANDS = (
         takes_input=True,
         listed=True,
         summary="Show the full manual (same text as man and info)",
-        usage="wave manual [<command>] [--zh|--en] [--color]",
+        usage="winwave manual [<command>] [--zh|--en] [--color]",
         desc="Show the full manual — the same text that ships as man pages and info files — or just one command's section.",
         flags=[
             ("--zh", "Print the Chinese edition"),
@@ -682,10 +682,10 @@ COMMANDS = (
             ("--color", "Colour headings and flags (plain text by default)"),
         ],
         examples=[
-            "wave manual",
-            "wave manual install",
-            "wave manual --zh",
-            "wave manual install --color",
+            "winwave manual",
+            "winwave manual install",
+            "winwave manual --zh",
+            "winwave manual install --color",
         ],
     ),
     Command(
@@ -695,7 +695,7 @@ COMMANDS = (
         takes_input=True,
         listed=False,
         summary="Print the installed Summerwave version",
-        usage="wave version [--json] [--raw]",
+        usage="winwave version [--json] [--raw]",
         desc="Print the installed Summerwave version. --json adds the protocol number "
              "and the list of things this build can do, so a GUI can tell an old CLI "
              "from a new one instead of guessing from a failed command.",
@@ -704,7 +704,7 @@ COMMANDS = (
             ("--raw", "Plain output for scripts: no emoji, no colours"),
         ],
         examples=[
-            "wave version",
+            "winwave version",
         ],
     ),
     Command(
@@ -713,17 +713,17 @@ COMMANDS = (
         handler="handle_help",
         takes_input=True,
         listed=True,
-        summary="Show the short help message (same as wave -h)",
-        usage="wave help [--zh] [--all]",
-        desc="Show the same short help as `wave -h`: every command, the flags and a few examples.",
+        summary="Show the short help message (same as winwave -h)",
+        usage="winwave help [--zh] [--all]",
+        desc="Show the same short help as `winwave -h`: every command, the flags and a few examples.",
         flags=[
             ("--zh", "Print the Chinese edition"),
             ("--all", "Show the full list, including advanced network flags (also --help-all)"),
         ],
         examples=[
-            "wave help",
-            "wave help --zh",
-            "wave help --all",
+            "winwave help",
+            "winwave help --zh",
+            "winwave help --all",
         ],
     ),
 )
@@ -738,12 +738,12 @@ def get(name):
 
 
 def all():
-    """全部命令，按 `wave -h` 的顺序。"""
+    """全部命令，按 `winwave -h` 的顺序。"""
     return COMMANDS
 
 
 def listed():
-    """出现在 `wave -h` Commands 一节里的命令（version 不在其中）。"""
+    """出现在 `winwave -h` Commands 一节里的命令（version 不在其中）。"""
     return tuple(command for command in COMMANDS if command.listed)
 
 

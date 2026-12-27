@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # mirrorinfo.py
-# `wave mirror` —— 打印当前生效的镜像配置。
+# `winwave mirror` —— 打印当前生效的镜像配置。
 #
 # 存在的理由：装了镜像之后，用户真正想知道的是「这次用的是镜像还是官方地址」。
 # 以前只能靠 echo 一堆环境变量，默认值、哪些没设、哪些带凭据全靠自己分辨。
@@ -205,7 +205,7 @@ def parse_args(words):
     for word in words:
         if word.startswith("-") and word not in FLAGS:
             print(f"{RED_BOLD}🌊 Error: unknown option {word}{RESET}")
-            steplog.hint_line(f"{GREEN}wave mirror --help{RESET} lists the flags it accepts", first=True)
+            steplog.hint_line(f"{GREEN}winwave mirror --help{RESET} lists the flags it accepts", first=True)
             sys.exit(1)
 
     chosen = [name for name in FORMATS if f"--{name}" in words]
@@ -218,7 +218,7 @@ def parse_args(words):
     only_set = "--only-set" in words
     if only_set and chosen and chosen[0] != "raw":
         print(f"{RED_BOLD}🌊 Error: --only-set only applies to --raw{RESET}")
-        steplog.hint_line(f"{GREEN}wave mirror --raw --only-set{RESET}", first=True)
+        steplog.hint_line(f"{GREEN}winwave mirror --raw --only-set{RESET}", first=True)
         sys.exit(1)
 
     return {
@@ -235,7 +235,7 @@ def parse_args(words):
 # 现在它们可以写进用户级设置文件（config/envfile.py），命令行自己读 ——
 # 于是「双击就能用」不再要求用户先去改 ~/.zshrc。
 #
-# 入口仍然是 `wave mirror`：它已经是「各类数据从哪取」的唯一去处，另起一条 config
+# 入口仍然是 `winwave mirror`：它已经是「各类数据从哪取」的唯一去处，另起一条 config
 # 命令只会让同一张表出现两份。
 
 WRITE_ACTIONS = ("set", "unset", "get")
@@ -251,7 +251,7 @@ def _resolve_kind(name):
     sys.exit(1)
 
 
-# 一个镜像站点下各类数据的固定位置。`wave mirror set --all <url>` 用它把
+# 一个镜像站点下各类数据的固定位置。`winwave mirror set --all <url>` 用它把
 # 「一个地址」摊成七条设置 —— 这正是给「不想一条条敲」的人用的：
 # 站点布局是我们自己定的（mirror-sync 铺出来的那棵树），所以可以推导。
 MIRROR_PATHS = {
@@ -298,13 +298,13 @@ def _value_for_storage(kind, value):
 
 
 def handle_write(action, words):
-    """`wave mirror set/unset/get`。words 已经去掉动词，只剩它自己的参数。"""
+    """`winwave mirror set/unset/get`。words 已经去掉动词，只剩它自己的参数。"""
     as_json = "--json" in words
     operands = [word for word in words if not word.startswith("-")]
     for word in words:
         if word.startswith("-") and word not in ("--json", "--all"):
             print(f"{RED_BOLD}🌊 Error: unknown option {word}{RESET}")
-            steplog.hint_line(f"{GREEN}wave mirror {action} [--json]{RESET}", first=True)
+            steplog.hint_line(f"{GREEN}winwave mirror {action} [--json]{RESET}", first=True)
             sys.exit(1)
 
     if action == "get":
@@ -322,9 +322,9 @@ def handle_write(action, words):
     if action == "set":
         if "--all" in words:
             if len(operands) != 1:
-                print(f"{RED_BOLD}🌊 Error: wave mirror set --all takes one base address{RESET}")
+                print(f"{RED_BOLD}🌊 Error: winwave mirror set --all takes one base address{RESET}")
                 steplog.hint_line(
-                    f"{GREEN}wave mirror set --all https://user:pass@mirror.example.cn/Summerwave{RESET}",
+                    f"{GREEN}winwave mirror set --all https://user:pass@mirror.example.cn/Summerwave{RESET}",
                     first=True)
                 sys.exit(1)
             # 一次把七条都写进去。先全部校验，再落盘：一条不合法就一条都不写，
@@ -349,10 +349,10 @@ def handle_write(action, words):
             sys.exit(0)
 
         if len(operands) != 2:
-            print(f"{RED_BOLD}🌊 Error: wave mirror set takes a name and a value{RESET}")
-            steplog.hint_line(f"{GREEN}wave mirror set api https://mirror.example.cn/Summerwave/sealane/HEAD{RESET}",
+            print(f"{RED_BOLD}🌊 Error: winwave mirror set takes a name and a value{RESET}")
+            steplog.hint_line(f"{GREEN}winwave mirror set api https://mirror.example.cn/Summerwave/sealane/HEAD{RESET}",
                               first=True)
-            steplog.hint_line(f"{GREEN}wave mirror set --all https://user:pass@mirror.example.cn/Summerwave{RESET}")
+            steplog.hint_line(f"{GREEN}winwave mirror set --all https://user:pass@mirror.example.cn/Summerwave{RESET}")
             sys.exit(1)
         kind = _resolve_kind(operands[0])
         value = _value_for_storage(kind, operands[1])
@@ -370,8 +370,8 @@ def handle_write(action, words):
 
     # unset
     if len(operands) != 1:
-        print(f"{RED_BOLD}🌊 Error: wave mirror unset takes one name{RESET}")
-        steplog.hint_line(f"{GREEN}wave mirror unset api{RESET}", first=True)
+        print(f"{RED_BOLD}🌊 Error: winwave mirror unset takes one name{RESET}")
+        steplog.hint_line(f"{GREEN}winwave mirror unset api{RESET}", first=True)
         sys.exit(1)
     kind = _resolve_kind(operands[0])
     error = envfile.unset_value(envvar.name(kind))
@@ -396,7 +396,7 @@ def handle_write(action, words):
 
 def handle_mirror(input_string=""):
     words = input_string.split()
-    if words and words[0] == "wave":
+    if words and words[0] == "winwave":
         words = words[1:]
     if words and words[0] == "mirror":
         words = words[1:]
@@ -420,7 +420,7 @@ def handle_mirror(input_string=""):
     print()
     print(f"{GREEN}🌊 env = set by WINWAVE_*_DOMAIN, default = built-in address, "
           f"unset = nothing to point at yet{RESET}")
-    print(f"{GREEN}🌊 file = saved by `wave mirror set` ({envfile.path()}){RESET}")
+    print(f"{GREEN}🌊 file = saved by `winwave mirror set` ({envfile.path()}){RESET}")
     if any(row["requires_auth"] for row in rows):
         if options["show_password"]:
             print(f"{YELLOW}🌊 Passwords are shown in full (--show-password){RESET}")

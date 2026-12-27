@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 
 # uilang.py
-# 界面语言：`wave -h`、`wave manual`、`--help` 这些文案该用中文还是英文。
+# 界面语言：`winwave -h`、`winwave manual`、`--help` 这些文案该用中文还是英文。
 #
 # 判定与 lib/install.sh 的 mw_detect_lang **逐条一致**（顺序、认不出的处理、
-# 非 UTF-8 中文退回英文都在内）—— 安装器问中文、装完 `wave -h` 却是英文，
+# 非 UTF-8 中文退回英文都在内）—— 安装器问中文、装完 `winwave -h` 却是英文，
 # 是同一台机器上最刺眼的不一致。
 
 import os

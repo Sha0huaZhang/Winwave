@@ -19,7 +19,7 @@
 #      那种场合用的：那时一条命令的白名单都还没被选中，唯一能回答
 #      「--unkown-flag 到底是不是 Summerwave 的旗标」的就是全体并集。
 #
-#   用户：wave update jq --unkown-flag
+#   用户：winwave update jq --unkown-flag
 #   期望：既说 update 不是命令，也说 --unkown-flag 不是旗标
 #
 # 为什么不把各模块的白名单 import 进来做并集：那会把 link/uninstall 之类的运行期
@@ -67,7 +67,7 @@ GLOBAL = {
 }
 
 # 能静默的命令。**必须按命令列，不能放进 GLOBAL** —— GLOBAL 的意思是「谁都用」，
-# 而 `wave list -s` 是要被拒绝的（list 存在的目的就是打印，给它 -s 等于把命令废掉）。
+# 而 `winwave list -s` 是要被拒绝的（list 存在的目的就是打印，给它 -s 等于把命令废掉）。
 # 列在这里的唯一用处是让 describe("-s") 答得出「只适用于哪几条命令」，
 # cli/args.py 在分发前就用这句话报错。名单以 cli/silent.py 的 SILENT_COMMANDS 为准，
 # test/cli/flags_test.bash 逐项比对，走散就红。
@@ -107,7 +107,7 @@ linkquery = {"-a", "--all", "--raw"}
 # describe("-s") 会把 selfupdate 漏掉。
 selfupdate = {"--dry-run", "--check", "--json"} | silent
 # 只有 -a/--all 是 latest 独有的；--json/--yaml/--toml/--raw 属于 info。
-# 这两组混在一起时，`wave install jq --json` 会被提示成「--json 也适用于 latest」，
+# 这两组混在一起时，`winwave install jq --json` 会被提示成「--json 也适用于 latest」，
 # 而 latest 其实会直接拒绝 --json。
 latest = {"--all", "-a"}
 info = {"--json", "--yaml", "--toml", "--raw"}
@@ -133,7 +133,7 @@ catalog = {"--json", "--refresh"}
 # index 是同一份快照的维护入口：status / refresh / clear 是位置参数，不是旗标。
 index = {"--json"}
 # version 的 --json 带 capabilities：图形界面据此判断对面这份 CLI 会不会某条命令。
-# --raw 是与其它命令一致的那条规则：不带表情符号、不带颜色（`wave -V --raw` 同理）。
+# --raw 是与其它命令一致的那条规则：不带表情符号、不带颜色（`winwave -V --raw` 同理）。
 version_cmd = {"--json", "--raw"}
 # reinstall 复用 install 的白名单（它最后就是调 install），只多一个 -a/--all
 reinstall = {"-a", "--all", "-F", "--force", "--raw", "--json-progress"} | set(NO_LINK) | silent | yes | no
@@ -164,7 +164,7 @@ COMMAND_FLAGS = {
 }
 
 # 分发之前就处理掉的
-# --zh 也在这里：它只改帮助文本用哪种语言（`wave -h --zh`），不参与命令分发，
+# --zh 也在这里：它只改帮助文本用哪种语言（`winwave -h --zh`），不参与命令分发，
 # 更不该出现在任何命令的旗标白名单里。--help-all 同 -h/--help，只是展开被
 # 简版帮助省略的高级网络旗标。
 EARLY = {"-h", "--help", "--help-all", "-V", "--version", "--prefix", "--zh", "--en"}
@@ -242,7 +242,7 @@ def tokens(words, value_flags=()):
 
     与 split() 的分工：split() 只看一个词，这里看整段。规则与
     pkginstaller.parse_flags 逐条对应 —— 单独一个 `-` 表示「后面的都不是旗标」
-    （`wave install jq - --proxy x` 里那个 `--proxy` 是包名的一部分）。
+    （`winwave install jq - --proxy x` 里那个 `--proxy` 是包名的一部分）。
 
     value_flags 里的旗标会无条件吃掉下一个词：`--proto -all,+https` 的值
     本身以 `-` 开头，不能把它当旗标拆。`--name=value` 是内联值，不跳；
@@ -336,8 +336,8 @@ def describe(flag):
     if not owners:
         return None
     if len(owners) == 1:
-        return f"{flag} only applies to wave {owners[0]}"
-    listed = ", ".join(f"wave {cmd}" for cmd in owners)
+        return f"{flag} only applies to winwave {owners[0]}"
+    listed = ", ".join(f"winwave {cmd}" for cmd in owners)
     return f"{flag} only applies to {listed}"
 
 

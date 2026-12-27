@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # pkginfohelper.py
-# 处理 wave 的 list / search / info 命令。
+# 处理 winwave 的 list / search / info 命令。
 
 import json
 import os
@@ -104,7 +104,7 @@ def fetch_remote_versions(pkg_name, arch, budget=None):
 
     # 通过索引列出可安装版本，返回所有可安装版本号列表。
     # 有本地快照（见 config/indexcache.py）就先读它：一次取件之后
-    # `wave info` / `search` / `catalog` 全是本地查表。
+    # `winwave info` / `search` / `catalog` 全是本地查表。
     # 没有快照时照旧：默认走 GitHub API 读 infosource，设了索引镜像时读镜像
     # 自己的清单（见 domains.index_list_url）。
 
@@ -165,7 +165,7 @@ def fetch_remote_info(pkg_name, arch, budget=None, want_text=False):
     # 从数据仓库拉取 @common 文件，返回 (解析后的字段, 原文)。
     # 有本地快照时只回字段（原文是 None）：几百个包的浏览不该一次取几百个文件。
     #
-    # 原文要留着：`wave info --raw` 输出的就是它 —— 想知道「作者名为什么是这样」时，
+    # 原文要留着：`winwave info --raw` 输出的就是它 —— 想知道「作者名为什么是这样」时，
     # 看格式化之后的几行没有意义，得看索引里到底写了什么。
     # 拉不到时返回 (None, None)，调用方据此区分「没这条记录」和「有记录但没字段」。
 
@@ -245,7 +245,7 @@ def handle_list(budget=None, raw=False, as_json=False):
     #
     # --raw 是给脚本用的：一行一个、不带 🌊、不做竖列对齐。
     # 空列表时它也一个字符都不输出 —— 「没有包」由退出码和空输出表达，
-    # 插入一行说明文字会让 `wave list --raw | xargs` 拿到一个假包名。
+    # 插入一行说明文字会让 `winwave list --raw | xargs` 拿到一个假包名。
     # --json 给图形界面：每个包只出现一次，已装版本收进数组（一个包可以装多版）。
 
     installed = {}
@@ -258,7 +258,7 @@ def handle_list(budget=None, raw=False, as_json=False):
                 installed[package.name] = versions
 
     # 别名只从本地读（list 保持不发请求）：优先 catalog 快照，没有就退回上次取到的
-    # aliases 缓存文件（`wave install <别名>` 时会写入）。
+    # aliases 缓存文件（`winwave install <别名>` 时会写入）。
     alias_table = indexcache.alias_table(indexcache.load())
     aliases_of = {name: alias_table[name] for name in installed if alias_table.get(name)}
 
@@ -382,8 +382,8 @@ def _emit_search(names, query, all_packages, as_json, alias_table=None):
 
 # -------------------- status --------------------
 #
-# `wave status` 是「本机装了什么的完整清单」：只读本地（收据 + 目录），**不发请求**。
-# 与 `wave list` 的分工：list 只回答「装了什么、什么版本」，给人看一眼；
+# `winwave status` 是「本机装了什么的完整清单」：只读本地（收据 + 目录），**不发请求**。
+# 与 `winwave list` 的分工：list 只回答「装了什么、什么版本」，给人看一眼；
 # status 还要回答「装在哪、多大、什么时候装的、是用户装的还是被依赖带进来的、
 # 谁依赖它」—— 这些是图形界面（WaveUI）画详情页需要的。
 #
@@ -564,7 +564,7 @@ def handle_status(as_json=False, raw=False):
 
 def handle_status_command(input_string):
 
-    # `wave status [--json|--raw]`。旗标自己解析：status 是只读命令，
+    # `winwave status [--json|--raw]`。旗标自己解析：status 是只读命令，
     # 与 list 一样不接 -s（它存在的目的就是打印）。
 
     words = input_string.split()
@@ -590,7 +590,7 @@ def handle_status_command(input_string):
 
 # -------------------- info 的输出格式 --------------------
 #
-# 三条机器可读格式共用一份数据，字段名与 `wave info` 的标签一一对应；
+# 三条机器可读格式共用一份数据，字段名与 `winwave info` 的标签一一对应；
 # --raw 例外，它给的是索引里的 @common 原文，用来回答「这个作者名哪来的」。
 
 INFO_FORMATS = ("json", "yaml", "toml", "raw")
@@ -672,7 +672,7 @@ def render_info(output_format, pkg_name, remote, record_text,
         # 而实际原因是「压根没有这条记录」—— 两者要分清楚。
         if record_text is None:
             print(f"{RED_BOLD}🌊 Error: {pkg_name} has no @common record in the index.{RESET}")
-            steplog.hint_line(f"{GREEN}wave info {pkg_name} --json{RESET} prints what is available",
+            steplog.hint_line(f"{GREEN}winwave info {pkg_name} --json{RESET} prints what is available",
                               first=True)
             sys.exit(1)
         return record_text
@@ -731,17 +731,17 @@ def handle_info(pkg_name, output_format=None, budget=None):
         if names is None:
             steplog.fail(f"{pkg_name} is not installed, and the index could not be read",
                          hint=["check the network and any --proxy setting, then retry",
-                               "list every match for part of a name: wave search <part of a name>"],
+                               "list every match for part of a name: winwave search <part of a name>"],
                          code=errorcode.NETWORK)
         folded = {name.casefold() for name in names}
         if pkg_name.casefold() not in folded:
             hints = []
             close = closest_name(pkg_name, names)
             if close:
-                hints.append(f"did you mean `{close}`?  try: wave info {close}")
+                hints.append(f"did you mean `{close}`?  try: winwave info {close}")
             hints.append(f"the name was checked against all {len(names)} package name(s) "
                          f"in the index, so this is not a network or mirror problem")
-            hints.append("list every match for part of a name: wave search <part of a name>")
+            hints.append("list every match for part of a name: winwave search <part of a name>")
             steplog.fail(f"{pkg_name} is not in the index", hint=hints,
                          code=errorcode.NOT_FOUND)
         steplog.fail(f"the index has no record or version list for {pkg_name}",
@@ -809,12 +809,12 @@ def parse_info_arguments(words):
             chosen.append(name[2:])
         elif name in timeouts.FLAG_FIELDS:
             # 三档超时是全局旗标，由 _budget() 处理；这里只是跳过，
-            # 不能当成「未知选项」—— 那会让 wave info 与其它命令不一致。
+            # 不能当成「未知选项」—— 那会让 winwave info 与其它命令不一致。
             if "=" not in word:
                 skip_next = True       # --max-time 1min 的空格写法
         else:
             print(f"{RED_BOLD}🌊 Error: unknown option {word}{RESET}")
-            steplog.hint_line("wave info accepts --json, --yaml, --toml or --raw",
+            steplog.hint_line("winwave info accepts --json, --yaml, --toml or --raw",
                               first=True)
             sys.exit(1)
 
@@ -828,7 +828,7 @@ def parse_info_arguments(words):
     return operands, (chosen[0] if chosen else None)
 
 
-# 这三个命令以前把超时写死成 30 秒：`wave search jq --max-time=2min` 既不生效、
+# 这三个命令以前把超时写死成 30 秒：`winwave search jq --max-time=2min` 既不生效、
 # 也不报错 —— 旗标被静默吞掉是最难查的一类问题。现在与 install 走同一套三档超时。
 def _to(value):
     """Budget 或裸秒数都能喂给 requests。"""
@@ -851,7 +851,7 @@ def _budget(input_string):
 
 def handle_info_command(input_string):
 
-    # 解析完整输入字符串（如 "wave info ldid"），分派到 list / search / info
+    # 解析完整输入字符串（如 "winwave info ldid"），分派到 list / search / info
 
     words = input_string.split()
     if len(words) < 2:
@@ -865,7 +865,7 @@ def handle_info_command(input_string):
 
     if subcommand == "list":
         # `--raw` 之前，list 一个旗标都不认，多余的字被静默忽略；
-        # 现在它有了自己的旗标，拼错也得说出来，否则 `wave list --raww`
+        # 现在它有了自己的旗标，拼错也得说出来，否则 `winwave list --raww`
         # 会安静地打出普通输出，人以为 -raw 生效了。
         rest = words[2:]
         given = set()
@@ -905,7 +905,7 @@ def handle_info_command(input_string):
         if not all_packages and not query:
             print(f"{RED_BOLD}🌊 Error: Missing search query.{RESET}")
             steplog.hint_line(
-                f"{GREEN}wave search <keyword>{RESET} or {GREEN}wave search --all{RESET}",
+                f"{GREEN}winwave search <keyword>{RESET} or {GREEN}winwave search --all{RESET}",
                 first=True)
             sys.exit(1)
         handle_search(query, budget, all_packages=all_packages, as_json=as_json)
@@ -915,7 +915,7 @@ def handle_info_command(input_string):
         pkg_name = operands[0].partition("@")[0] if operands else ""
         if not pkg_name:
             print(f"{RED_BOLD}🌊 Error: Missing package name.{RESET}")
-            steplog.hint_line(f"{GREEN}wave info <name> [--json|--yaml|--toml|--raw]{RESET}",
+            steplog.hint_line(f"{GREEN}winwave info <name> [--json|--yaml|--toml|--raw]{RESET}",
                               first=True)
             sys.exit(1)
         handle_info(pkg_name, output_format, budget)

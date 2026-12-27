@@ -2,10 +2,10 @@
 
 # lock.py
 
-# 树级互斥锁：同一时刻只允许一个会**改动安装树**的 wave 在跑。
+# 树级互斥锁：同一时刻只允许一个会**改动安装树**的 winwave 在跑。
 #
 # 为什么需要：以前唯一的一把锁在 installed.json 上，而那个文件已经删掉了
-# （它的内容完全可以从 Shore/<名>/<版本>/ 推导出来）。于是同时跑两个 wave 会撞在
+# （它的内容完全可以从 Shore/<名>/<版本>/ 推导出来）。于是同时跑两个 winwave 会撞在
 # 这几处，而且症状都不指向真正的原因：
 #
 #   - <prefix>/Shore/<名>/<版本>/：depsmanager.sh 先 `rm -rf` 再 `mv`，两个进程
@@ -17,7 +17,7 @@
 #     （sha256 会挡住坏安装，但用户看到的是一句莫名其妙的校验失败）。
 #
 # 锁的是**整棵树**而不是某个包：上述四处互相牵连，按包加锁仍然会在依赖计数上撞车。
-# 代价是"两个 wave 不能同时装不同包"，这个取舍是对的 —— 单机安装本来就是串行的事。
+# 代价是"两个 winwave 不能同时装不同包"，这个取舍是对的 —— 单机安装本来就是串行的事。
 #
 # 用 flock，不用锁文件存在性：进程被 Ctrl-C / kill -9 掉之后 flock 由内核释放，
 # 不会留下"死锁文件"需要人工删。锁文件里写的 pid 与动作只用于**报错时说明**
@@ -39,7 +39,7 @@ import sys
 from configpaths import load_prefix
 
 LOCK_DIR_NAME = "var/lock"
-LOCK_FILE_NAME = "wave.lock"
+LOCK_FILE_NAME = "winwave.lock"
 
 # depth > 0 表示本进程已经持有锁；handle 是那个已打开的文件的句柄。
 _state = {"depth": 0, "handle": None}
@@ -71,10 +71,10 @@ def _report_busy(path):
     # 先发一条带码的事件，界面才分得清「被锁住」和「装失败」。
     import errorcode
     import progressjson
-    progressjson.error("another wave is running on this install tree",
+    progressjson.error("another winwave is running on this install tree",
                        hint=["wait for it to finish, then run this again"],
                        code=errorcode.LOCKED)
-    print("🌊 Error: another wave is running on this install tree", file=sys.stderr)
+    print("🌊 Error: another winwave is running on this install tree", file=sys.stderr)
     if holder:
         print(f"🌊        {holder}", file=sys.stderr)
     print("🌊 Next   wait for it to finish, then run this again", file=sys.stderr)
@@ -84,7 +84,7 @@ def _report_busy(path):
 
 
 class tree_lock:
-    """`with tree_lock("install"):` —— 同一时刻一个改树的 wave。
+    """`with tree_lock("install"):` —— 同一时刻一个改树的 winwave。
 
     拿不到锁时打印原因并 `sys.exit(1)`：这类冲突没有"等一下再说"的合理默认，
     让第二个进程排队会表现为"卡住不动"，比直接说清楚更糟。

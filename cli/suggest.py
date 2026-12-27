@@ -3,8 +3,8 @@
 # suggest.py
 # 「你是不是想敲……」的两类建议，都只在这里实现一次。
 #
-#   命令名：`wave instal jq`     → did you mean: wave install jq
-#   包名  ：`wave install treee` → did you mean `tree`?
+#   命令名：`winwave instal jq`     → did you mean: winwave install jq
+#   包名  ：`winwave install treee` → did you mean `tree`?
 #
 # 两类共用同一个思路（先查语义误用表，再按相似度猜），但判据不同：
 # 命令名只有十几个候选、误用清单很短，可以用高阈值硬猜；
@@ -81,7 +81,7 @@ def command(words, commands):
     right = MISTYPED.get(wrong) or spell_command(wrong, commands)
     if right is None or right not in commands:
         return None
-    return " ".join(["wave", right] + words[1:]), wrong, right
+    return " ".join(["winwave", right] + words[1:]), wrong, right
 
 
 # -------------------- 包名 --------------------
@@ -110,7 +110,7 @@ def edit_distance(left, right):
 def closest_name(query, names):
     """从名字清单里挑最像的一个；都不像就返回 None。
 
-    排除与 query 完全相同的名字：`wave latest treee` 打出「did you mean treee」
+    排除与 query 完全相同的名字：`winwave latest treee` 打出「did you mean treee」
     只会让人更困惑。
 
     与网络无关，所以可以单独测 —— 这条路径只在 404 时才会走到，

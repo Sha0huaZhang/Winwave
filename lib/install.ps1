@@ -178,8 +178,8 @@ if ($DryRun) {
         -Chinese '在安装根下创建安装目录树。'
     Write-PlanStep -English 'Write var\config.sh (installed version / channel).' `
         -Chinese '写入 var\config.sh（已安装版本/渠道）。'
-    Write-PlanStep -English 'Create the wave.cmd launcher and register the install root on PATH.' `
-        -Chinese '创建 wave.cmd 启动器并注册 PATH。'
+    Write-PlanStep -English 'Create the winwave.cmd launcher and register the install root on PATH.' `
+        -Chinese '创建 winwave.cmd 启动器并注册 PATH。'
     exit 0
 }
 

@@ -3,7 +3,7 @@
 # args.py
 # 顶层命令行处理：早期参数、公共旗标、命令分发、未知输入。
 #
-# wave.py 只做入口该做的事（定位安装树、注入 sys.path、环境与依赖自检），
+# winwave.py 只做入口该做的事（定位安装树、注入 sys.path、环境与依赖自检），
 # argv 怎么认、命令怎么分派都在这里。
 #
 # 分层（不要越界）：
@@ -80,12 +80,12 @@ def without_test_flag(words):
 def handle_early(argv):
     # `-V` / `--version` 是图形界面的探活命令：它不需要语言、网络或第三方依赖。
     # 必须在分发时的 detect_lang() 之前返回 —— 那条路会调用 `defaults`，而
-    # cfprefsd 偶发卡住时，`wave -V` 会跟着一起卡住。也不走 check_dependencies：
+    # cfprefsd 偶发卡住时，`winwave -V` 会跟着一起卡住。也不走 check_dependencies：
     # 版本号本身只需要标准库，依赖坏了反而更应该能报出版本。
     words = without_test_flag(argv)
     lead, _silent_flag, _show_error = silent.strip(words)
     if lead and lead[0] == "--raw":
-        # `--raw` 放前面与放后面等价（`wave --raw -V` == `wave -V --raw`）。
+        # `--raw` 放前面与放后面等价（`winwave --raw -V` == `winwave -V --raw`）。
         lead = lead[1:]
     first_word = lead[0] if lead else (words[0] if words else "")
     if first_word in ("-V", "--version"):
@@ -110,7 +110,7 @@ def _resolve_lang(words):
     """界面语言：--zh / --en 强制；否则按 locale 探测。
 
     探测要读 macOS 的 `defaults`，cfprefsd 偶发卡住时它会长时间不返回。
-    所以只在真要打印帮助/报错时才调用 —— `-V`、`wave version`、`install`
+    所以只在真要打印帮助/报错时才调用 —— `-V`、`winwave version`、`install`
     这些不需要语言。
     """
     if "--zh" in words:
@@ -136,11 +136,11 @@ def dispatch(argv):
     # 先算一次静默状态：下面「命令不存在」的分支也要用它，
     # 而 words 的正式剥离发生在 commands 分支内（那里的 words 才是给 handler 的）。
     #
-    # 取首词也从剥离后的副本里取：`wave -s update jq` 里的 -s 是全局旗标，
+    # 取首词也从剥离后的副本里取：`winwave -s update jq` 里的 -s 是全局旗标，
     # 不该被当成命令名报「unknown command: -s」。
     lead, is_silent, _show_error = silent.strip(words)
     if lead and lead[0] == "--raw":
-        # 与 handle_early 同一条规则：`--raw` 放前面与放后面等价（`wave --raw prefix`）。
+        # 与 handle_early 同一条规则：`--raw` 放前面与放后面等价（`winwave --raw prefix`）。
         lead = lead[1:]
     FirstWord = lead[0] if lead else words[0]
 
@@ -152,7 +152,7 @@ def dispatch(argv):
                         or wants_help_all(words))
             print_custom_help(_resolve_lang(words), show_all=show_all)
         elif FirstWord in ("-V", "--version"):
-            # `wave -V --json` 与 `wave version --json` 是同一份输出：
+            # `winwave -V --json` 与 `winwave version --json` 是同一份输出：
             # 图形界面多半是拿 `-V` 探活的，它也该能一次问全。
             from help import print_version
             if "--raw" in words:
@@ -181,7 +181,7 @@ def dispatch(argv):
         import consent
         consent.configure(options.assume_yes, refuse=options.assume_no)
 
-        # 用户级设置文件（`wave mirror set …` 写的那份）在这里补进环境变量：
+        # 用户级设置文件（`winwave mirror set …` 写的那份）在这里补进环境变量：
         # 之后的每个模块、每个 bash 子脚本、每个 curl 都从环境变量读地址，一处生效。
         # 真正的环境变量优先 —— apply() 只补空缺。放在分发之前、任何请求之前。
         import envfile
@@ -204,7 +204,7 @@ def dispatch(argv):
         # cli/silent.py 的 A 段 —— 主程序只负责「剥完继续分发」。
         words = silent.apply(words, FirstWord)
 
-        # `wave <command> -h|--help|--help-all`：打印该命令自己的用法后退出。
+        # `winwave <command> -h|--help|--help-all`：打印该命令自己的用法后退出。
         # 必须在这里拦下：各 handler 的旗标白名单里没有 --help，
         # 否则它会被当作未知旗标忽略（selfupdate 甚至直接开始自更新）。
         if any(word in ("-h", "--help", "--help-all") for word in words[1:]):
@@ -217,7 +217,7 @@ def dispatch(argv):
         # 处理函数也来自元数据：命令表里写的是 `模块.函数`，这里只负责 import 与调用。
         # 没有第二条 if/elif 链要维护，也就没有「表里有、链上没有」这种静默成功。
         entry = commands_module.get(FirstWord)
-        full_input = "wave " + " ".join(words)
+        full_input = "winwave " + " ".join(words)
         handler = getattr(importlib.import_module(entry.module), entry.handler)
         result = handler(full_input) if entry.takes_input else handler()
         # 处理函数自己的 sys.exit 照旧优先；走到这里说明它正常返回了，
@@ -227,23 +227,23 @@ def dispatch(argv):
     # 4. 未知输入
     #
     # 静默模式下不能印整篇帮助（那是噪音，而且脚本要的是可匹配的一行）。
-    # 但命令写错必须让人知道 —— 否则 `wave update jq -s` 会一声不响地失败。
-    # 注意这里要先剥掉 -s 再取词，否则 `wave -s update` 会把 -s 当成命令名。
-    # 命令名写错时，旗标根本轮不到校验 —— 于是 `wave update jq --unkown-flag`
+    # 但命令写错必须让人知道 —— 否则 `winwave update jq -s` 会一声不响地失败。
+    # 注意这里要先剥掉 -s 再取词，否则 `winwave -s update` 会把 -s 当成命令名。
+    # 命令名写错时，旗标根本轮不到校验 —— 于是 `winwave update jq --unkown-flag`
     # 只会说「update 不是命令」，把那条拼错的旗标一起吞了。而「建议」还会把
     # 它原样抄进去，用户照着改仍然错。所以这里单独查一遍：
     # 不在任何命令白名单里的旗标，一并报出来。
     #
-    # 首词也要查：`wave --h` 这行里唯一的词就是写错的旗标，跳过 words[0] 就一条
+    # 首词也要查：`winwave --h` 这行里唯一的词就是写错的旗标，跳过 words[0] 就一条
     # 旗标都查不到，于是既没有回显命令行、也没有 ^^^ 指住它 —— 只剩下
-    # 「For the full list: wave -h」这句，用户看不出错在哪。
+    # 「For the full list: winwave -h」这句，用户看不出错在哪。
     bad_flags = flags_module.unknown_flags(words)
 
     if is_silent:
         silent.unknown("command", FirstWord)
         sys.exit(1)
 
-    # 建议里不能留着坏旗标 —— 否则「Did you mean: wave upgrade jq --unkown-flag」
+    # 建议里不能留着坏旗标 —— 否则「Did you mean: winwave upgrade jq --unkown-flag」
     # 抄给用户一条还是错的命令，他照着改会再撞一次同样的错。
     hint = suggest_module.command(words, commands)
     if hint and bad_flags:
@@ -252,7 +252,7 @@ def dispatch(argv):
         hint = (" ".join(kept), wrong, right)
 
     from help import print_error_help
-    print_error_help(hint, unknown_flags=bad_flags, argv=["wave"] + words)
+    print_error_help(hint, unknown_flags=bad_flags, argv=["winwave"] + words)
     sys.exit(1)
 
 
@@ -261,6 +261,6 @@ def main(argv=None):
     try:
         dispatch(words)
     except KeyboardInterrupt:
-        # 各子模块只在 __main__ 里捕获 KeyboardInterrupt，而 wave 是 import 它们再调用，
+        # 各子模块只在 __main__ 里捕获 KeyboardInterrupt，而 winwave 是 import 它们再调用，
         # 那条路径捕获不到，于是 Ctrl+C 会甩出 Python 栈回溯。这里兜一层。
         handle_keyboard_interrupt(argv=words)

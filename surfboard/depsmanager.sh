@@ -519,7 +519,7 @@ mw_create_link() {
     mw_create_versioned_link "$prefix" "$relative_dir" "$target_name" "$link_name" "$version"
     mw_remove_link_in_other_subdir "$prefix" "${link_name}@${version}"
 
-    # `wave install --no-link` 由 pkg/pkginstaller.py 通过这个变量传下来。
+    # `winwave install --no-link` 由 pkg/pkginstaller.py 通过这个变量传下来。
     # 以前只 Python 那一步认得旗标，而链接其实是这里建的 —— 于是旗标形同虚设，
     # `install --no-link` 照样会建出 bin/<名>（test/install/format_test.bash 一直在报）。
     # 它只跳过不带版本号的那条；`{命令}@{版本}` 照建。

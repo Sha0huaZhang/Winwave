@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # changelog.py
-# `wave changelog [<version>] [--zh|--en]` —— 把 release 正文打印到终端。
+# `winwave changelog [<version>] [--zh|--en]` —— 把 release 正文打印到终端。
 #
 # 发布说明写进 GitHub Release 的正文（来源是 docs/RELEASE-<版本>.md），用户
 # 想知道「这一版为什么值得升」不必去开浏览器。默认取最新正式版；给出版本号
@@ -126,7 +126,7 @@ def handle_changelog(input_string=""):
             print(f"{RED_BOLD}🌊 Error: no release found.{RESET}")
         else:
             print(f"{RED_BOLD}🌊 Error: no release named {wanted!r}.{RESET}")
-            print("🌊 Next      wave changelog            shows the latest release notes")
+            print("🌊 Next      winwave changelog            shows the latest release notes")
         sys.exit(1)
 
     tag = item.get("tag_name") or ""

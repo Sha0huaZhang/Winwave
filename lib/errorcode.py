@@ -20,12 +20,12 @@ NOT_FOUND = "E_NOT_FOUND"      # 索引里没有这个包 / 这个版本 / 这�
 DATA = "E_DATA"                # 索引记录本身有缺陷（缺字段、校验和对不上）
 PERMISSION = "E_PERMISSION"    # 需要提权、或安装树不可写
 DISK = "E_DISK"                # 空间不足、写盘失败
-LOCKED = "E_LOCKED"            # 另一个 wave 正在跑
+LOCKED = "E_LOCKED"            # 另一个 winwave 正在跑
 DECLINED = "E_DECLINED"        # 用户在询问里答否，或没有终端可问
 USAGE = "E_USAGE"              # 命令行本身写错（未知旗标、命令用错）
 FAILED = "E_FAILED"            # 归不进上面任何一类
 
-# 一句话说明，用作文档与 `wave doctor` 式的自查；不上终端。
+# 一句话说明，用作文档与 `winwave doctor` 式的自查；不上终端。
 DESCRIPTIONS = {
     NETWORK: "cannot reach the server (network, DNS, timeout, proxy)",
     TLS: "the TLS certificate was rejected (expired, self-signed, wrong host)",
@@ -34,7 +34,7 @@ DESCRIPTIONS = {
     DATA: "the index record is broken (missing field, bad checksum)",
     PERMISSION: "not allowed to write where the install tree lives",
     DISK: "out of space, or the write failed",
-    LOCKED: "another wave process holds the lock",
+    LOCKED: "another winwave process holds the lock",
     DECLINED: "declined at a prompt, or there was no terminal to ask",
     USAGE: "the command line itself is wrong",
     FAILED: "failed, and it does not fit any other code",

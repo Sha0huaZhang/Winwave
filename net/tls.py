@@ -14,7 +14,7 @@
 # `@common`、版本记录、依赖元数据、info / search / latest 这些请求照样校验证书。
 # 而自签证书的镜像恰好在**第一个**请求上就失败 —— 旗标等于没写。
 #
-# 做法是把状态放在模块级，由 wave.py 在分发命令之前设一次（值来自
+# 做法是把状态放在模块级，由 winwave.py 在分发命令之前设一次（值来自
 # cli/common.py 的 parse()）；所有发请求的地方都加 `**tls.request_kwargs()`。
 # 这样不会再有「漏了哪一处」。
 #
@@ -330,7 +330,7 @@ def peer_certificate(url, timeout=5):
     host, port = _target(url)
     if not host:
         return None
-    # `wave latest -a` 会对几十个包各失败一次，同一台主机的握手只做一次
+    # `winwave latest -a` 会对几十个包各失败一次，同一台主机的握手只做一次
     if (host, port) in _PEER_CACHE:
         return _PEER_CACHE[(host, port)]
     try:
@@ -408,7 +408,7 @@ def explain(error, url=""):
         where = f" {host}" if host else ""
         return (f"cannot reach{where}: this is a network problem, not a TLS or certificate one",
                 ["check DNS, the proxy (--proxy) and the mirror address, then retry",
-                 "`wave mirror` shows which address each kind of data is fetched from"])
+                 "`winwave mirror` shows which address each kind of data is fetched from"])
 
     cert = peer_certificate(url) if _is_certificate(kind) else None
 
@@ -427,7 +427,7 @@ def explain(error, url=""):
                   "or on a self-hosted mirror with its own CA",
                   "ask your network team for the root certificate"]
         advice += _cacert_advice()
-        advice += ["otherwise switch to an official mirror (`wave mirror` shows the addresses in use)",
+        advice += ["otherwise switch to an official mirror (`winwave mirror` shows the addresses in use)",
                    "--skip-ssl bypasses verification (insecure); it does not make the connection safe"]
         return ("the server uses a self-signed certificate or a private CA", advice)
 
@@ -451,7 +451,7 @@ def explain(error, url=""):
         if host:
             advice.append(f"you are connecting to: {host}")
         advice += ["this is a configuration problem: check the domain in use "
-                   "(`wave mirror` shows them) and the DNS answer",
+                   "(`winwave mirror` shows them) and the DNS answer",
                    "do not work around this with --skip-ssl or a custom CA — "
                    "that would trust a certificate meant for another host"]
         return (headline, advice)
@@ -459,7 +459,7 @@ def explain(error, url=""):
     # 剩下的证书类失败：说不出具体是哪一种，就把原文留在结论里
     first_line = str(error).strip().splitlines()[0][:200] if str(error).strip() else ""
     advice = ["check the mirror's certificate chain (it may be mid-renewal), or use an official mirror",
-              "`wave mirror` shows which address each kind of data is fetched from"]
+              "`winwave mirror` shows which address each kind of data is fetched from"]
     if first_line:
         advice.insert(0, first_line)
     return ("TLS certificate verification failed", advice)
